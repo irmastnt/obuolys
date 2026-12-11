@@ -141,7 +141,7 @@ Jei bet kuris žingsnis fail — grįžti atgal, taisai, kartoji.
 <!-- CWK:START -->
 # CWK Workflow
 
-This project uses [Claude Workflow Kit](https://github.com/ponasObuolys/claude-workflow-kit) for structured development.
+This project uses [Claude Workflow Kit](https://github.com/irmastnt/cwk) for structured development.
 
 ## Available Commands
 
