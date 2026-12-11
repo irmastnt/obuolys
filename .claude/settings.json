@@ -140,7 +140,6 @@
       "Bash(npm publish*)",
       "Edit(package.json)",
       "Edit(.po-config.json)",
-      "Write(.po-config.json)",
       "Edit(.github/workflows/**)",
       "Bash(vercel env pull*)",
       "Bash(npx vercel env pull*)",
@@ -170,7 +169,8 @@
       "source": {
         "source": "github",
         "repo": "irmastnt/cwk"
-      }
+      },
+      "autoUpdate": true
     }
   },
   "enabledPlugins": {
@@ -214,6 +214,17 @@
             "type": "command",
             "command": "mempalace hook run --hook precompact --harness claude-code",
             "timeout": 20
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "PO_RUNTIME=claude \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/format-changed.sh"
           }
         ]
       }

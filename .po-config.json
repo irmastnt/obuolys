@@ -1,6 +1,5 @@
 {
   "version": "4.2.0",
-  "installed_at": "2026-11-10T00:00:00Z",
   "project": {
     "language": "typescript",
     "framework": "nextjs",
@@ -57,12 +56,19 @@
     "email-guard": "email|mail|resend|notification"
   },
   "wiki_gate": {
-    "block_commit_on_drift": false,
+    "block_commit_on_drift": true,
     "drift_block_threshold": 3
   },
   "docs_gate": {
     "block_commit_on_drift": true,
-    "drift_block_threshold": 3
+    "drift_block_threshold": 3,
+    "code_paths": [
+      "app/",
+      "lib/",
+      "components/",
+      "supabase/migrations/"
+    ],
+    "baseline": "0f78f3e8de17a8fbf6f52cf6a69a4a533dfd3aca"
   },
   "context_gate": {
     "enabled": true,
@@ -71,5 +77,12 @@
       40,
       60
     ]
-  }
+  },
+  "verify_gate": {
+    "on_stop": "remind"
+  },
+  "danger_guard": {
+    "enabled": true
+  },
+  "installed_at": "2026-11-10T00:00:00Z"
 }

@@ -89,3 +89,9 @@ test-results/
 # MemPalace per-project files (issue #185)
 mempalace.yaml
 entities.json
+# ponas-obuolys: vietinės žymos ir asmeniniai nustatymai (neversionuojami)
+.claude/.wiki-drift-last-prompted
+.claude/.docs-drift-last-prompted
+.claude/.po-context-notified
+.claude/settings.local.json
+.codex/config.toml
