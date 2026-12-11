@@ -44,7 +44,9 @@ _po_wiki_gate="${PO_WIKI_GATE:-true}"
 # Drift slenkstis: blokuojam tik kai efektyvus drift'as (istorija + šis commit'as) >= threshold.
 # Tas pats ANTI-DOWNGRADE galioja ir slenksčiui: staged config negali jo pakelti savo commit'ui.
 _po_wiki_threshold="${PO_WIKI_DRIFT_THRESHOLD:-3}"
-if git diff --cached --name-only 2>/dev/null | grep -qxF '.po-config.json'; then
+# v3.6.0 (auditas M1): tas pats galioja neparuoštam (unstaged) pakeitimui - bet koks skirtumas nuo HEAD.
+if git diff --cached --name-only 2>/dev/null | grep -qxF '.po-config.json' \
+   || { git cat-file -e HEAD:.po-config.json 2>/dev/null && ! git diff --quiet HEAD -- .po-config.json 2>/dev/null; }; then
   if command -v jq >/dev/null 2>&1; then
     _head_wiki=$(git show HEAD:.po-config.json 2>/dev/null | jq -r '.wiki_gate.block_commit_on_drift' 2>/dev/null)
     case "$_head_wiki" in false) : ;; *) _po_wiki_gate="true" ;; esac

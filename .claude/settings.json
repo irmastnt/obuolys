@@ -165,6 +165,17 @@
   "env": {
     "CLAUDE_CODE_ENABLE_TELEMETRY": "0"
   },
+  "extraKnownMarketplaces": {
+    "ponas-obuolys-workflow": {
+      "source": {
+        "source": "github",
+        "repo": "irmastnt/cwk"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "ponas-obuolys@ponas-obuolys-workflow": true
+  },
   "hooks": {
     "SessionStart": [
       {

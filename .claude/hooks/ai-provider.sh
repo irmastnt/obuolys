@@ -102,14 +102,27 @@ _po_guard_schema_cleanup() {
   case "${1:-}" in */po-guard-schema.*) rm -f "$1" ;; esac
 }
 
+# Tikrintojas gauna NEPATIKIMĄ turinį (diff'ą), todėl paleidžiamas be galimybių veikti
+# (auditas H4, simetriškai Codex `--sandbox read-only` ir `features.hooks=false`):
+#   --tools ""            jokių įrankių: negali skaityti failų, vykdyti komandų ar naršyti;
+#   --strict-mcp-config   jokių MCP jungčių (Supabase ir kt.) - be --mcp-config sąrašas tuščias;
+#   disableAllHooks       jokių hook'ų: projekto ar plugin'o Stop hook'as tikrintojo sesijoje
+#                         nukreipdavo jį į wiki atnaujinimą ir atsakyme nelikdavo verdikto.
+# Nustatymai perduodami FAILU, ne JSON eilute argumente: kabutės argumente lūžta per Windows
+# .cmd paleidiklius. `--bare` netinka - jis išjungia prisijungimą per prenumeratą (OAuth).
+# Visi trys raktai seni ir stabilūs; patikrinta su tikru CLI (0 įrankių, 0 MCP, jokių hook įvykių).
 po_run_claude() {
   _prc_to="$1"; _prc_prompt="$2"; _prc_out="$3"; _prc_model="${4:-}"
   command -v claude >/dev/null 2>&1 || return 69
-  if [ -n "$_prc_model" ]; then
-    _po_run_timed "$_prc_to" "$_prc_prompt" "$_prc_out" claude --print --model "$_prc_model"
-  else
-    _po_run_timed "$_prc_to" "$_prc_prompt" "$_prc_out" claude --print
-  fi
+  _prc_settings=$(mktemp -t po-claude-settings.XXXXXX) || return 70
+  printf '{"disableAllHooks":true}\n' > "$_prc_settings"
+  set -- claude --print
+  [ -n "$_prc_model" ] && set -- "$@" --model "$_prc_model"
+  set -- "$@" --tools "" --strict-mcp-config --settings "$_prc_settings"
+  _po_run_timed "$_prc_to" "$_prc_prompt" "$_prc_out" "$@"
+  _prc_rc=$?
+  rm -f "$_prc_settings"
+  return "$_prc_rc"
 }
 
 po_run_codex() {
