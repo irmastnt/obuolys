@@ -119,6 +119,10 @@ _po_resolve_agent_file() {
     printf '%s' ".codex/guard-agents/$1.md"
     return 0
   fi
+  if [ -f ".claude/po-guards/$1.md" ]; then
+    printf '%s' ".claude/po-guards/$1.md"
+    return 0
+  fi
   if [ -f ".claude/agents/$1.md" ]; then
     printf '%s' ".claude/agents/$1.md"
     return 0
@@ -150,7 +154,7 @@ _po_run_claude() {
 _po_trusted_agent_cat() {
   _af="$1"
   case "$_af" in
-    .claude/agents/*|.codex/guard-agents/*)
+    .claude/agents/*|.claude/po-guards/*|.codex/guard-agents/*)
       if git diff --cached --name-only -- "$_af" 2>/dev/null | grep -q . \
          && git cat-file -e "HEAD:$_af" 2>/dev/null; then
         git show "HEAD:$_af" 2>/dev/null
