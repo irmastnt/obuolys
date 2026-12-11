@@ -1,7 +1,7 @@
 ---
 type: index
 created: 2026-04-25
-updated: 2026-04-25
+updated: 2026-12-11
 ---
 
 # Wiki · Puslapių katalogas
@@ -12,11 +12,11 @@ updated: 2026-04-25
 
 ## Entities (žmonės, kompanijos)
 
-_(Kol nėra įkelta jokių šaltinių)_
+- [[wiki/entities/obuolys-vibe]] - projektas: Next.js 16 + Supabase startas, mini CRM
 
 ## Concepts (idėjos, framework'ai, terminai)
 
-_(Kol nėra įkelta jokių šaltinių)_
+- [[wiki/concepts/pow-workflow]] - POW darbo eiga: AGENTS.md adapteris, commit patikra, drift
 
 ## Sources (išoriniai šaltiniai)
 

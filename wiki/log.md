@@ -35,3 +35,14 @@ Chronologinis įrašas, ką Memoriki / Claude Code atnaujino wiki'je.
 **Veiksmas:** nuo šio commit'o skaičiuojamas wiki atsilikimas. Ankstesnė projekto istorija į jį neįeina.
 
 ---
+
+## 2026-12-11 - manual
+
+**Šaltinis:** commit'ai `122f481..acee923` (POW 4.2.0 iš `irmastnt/cwk`, `/po-adapt`)
+**Veiksmas:** įskiepis perjungtas į `irmastnt/cwk`; tikrintojų aprašai perkelti į `.claude/po-guards/`; dokumentacija migruota į `AGENTS.md` (kanoninis) + `CLAUDE.md` adapterį; įjungtas automatinis formatavimas, wiki/docs drift blokavimas, `danger_guard`; `.claude/settings.local.json` išimtas iš git.
+**Paveikti puslapiai:**
+- [[wiki/entities/obuolys-vibe]] (naujas)
+- [[wiki/concepts/pow-workflow]] (naujas)
+- `wiki/index.md`
+
+**Naujos įžvalgos:** cwk repo skriptai saugomi be vykdymo teisės (100644) - po plugin atnaujinimo „hook failed“, kol neištaisyta šaka `fix/executable-scripts`. Sena projekto `pre-commit.sh` kopija neieškojo `.claude/po-guards/` - pataisyta ir užfiksuota (`po-sync.sh pin`). `.po-config.json` keitimus commit'ink atskirai nuo kitų, nes patikra naudoja HEAD reikšmes.
