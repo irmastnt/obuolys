@@ -8,4 +8,9 @@
 
 ## Claude pastabos
 
-- Durable, ne iš kodo išvedamus faktus (vartotojo preferencijos, projekto apribojimai, gotchas) saugok harness memory; `wiki/` lieka iš kodo išvedama living dokumentacija.
+- Kur ką saugoti:
+  - faktai apie vartotoją ir jo kompiuterį (preferencijos, keliai, prisijungimai) - harness memory (privatu, ne git);
+  - projekto spąstai ir pamokos - `wiki/concepts/zinomos-problemos.md`;
+  - sprendimai ir jų priežastys - `docs/DECISIONS.md`;
+  - taisyklės visiems agentams - `AGENTS.md`.
+- Pakeitus failus - `mempalace mine .`, kad MemPalace atmintis būtų naujausia.

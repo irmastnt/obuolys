@@ -46,3 +46,13 @@ Chronologinis įrašas, ką Memoriki / Claude Code atnaujino wiki'je.
 - `wiki/index.md`
 
 **Naujos įžvalgos:** cwk repo skriptai saugomi be vykdymo teisės (100644) - po plugin atnaujinimo „hook failed“, kol neištaisyta šaka `fix/executable-scripts`. Sena projekto `pre-commit.sh` kopija neieškojo `.claude/po-guards/` - pataisyta ir užfiksuota (`po-sync.sh pin`). `.po-config.json` keitimus commit'ink atskirai nuo kitų, nes patikra naudoja HEAD reikšmes.
+
+## 2026-12-12 - manual
+
+**Šaltinis:** Claude privati atmintis (4 projekto faktai), sprendimas laikyti projekto žinias git'e
+**Veiksmas:** projekto spąstai perkelti iš privačios atminties į wiki; `CLAUDE.md` „Claude pastabos“ aprašo, kur ką saugoti; sprendimai sujungti į `docs/DECISIONS.md`.
+**Paveikti puslapiai:**
+- [[wiki/concepts/zinomos-problemos]] (naujas)
+- `wiki/index.md`
+
+**Naujos įžvalgos:** privati atmintis - tik apie vartotoją ir jo kompiuterį; visa, kas reikalinga kitiems dirbantiems su projektu, eina į git (`AGENTS.md`, `docs/DECISIONS.md`, `wiki/`).

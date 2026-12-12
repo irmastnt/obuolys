@@ -1,7 +1,7 @@
 ---
 type: index
 created: 2026-04-25
-updated: 2026-12-11
+updated: 2026-12-12
 ---
 
 # Wiki · Puslapių katalogas
@@ -17,6 +17,7 @@ updated: 2026-12-11
 ## Concepts (idėjos, framework'ai, terminai)
 
 - [[wiki/concepts/pow-workflow]] - POW darbo eiga: AGENTS.md adapteris, commit patikra, drift
+- [[wiki/concepts/zinomos-problemos]] - žinomi spąstai: commit patikra, Vitest, MCP Windows'e
 
 ## Sources (išoriniai šaltiniai)
 
