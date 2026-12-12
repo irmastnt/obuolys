@@ -87,7 +87,7 @@ test-results/
 .claude/cache/
 
 # MemPalace per-project files (issue #185)
-mempalace.yaml
+# mempalace.yaml versionuojamas: jame tik wing pavadinimas ir kambariai
 entities.json
 # ponas-obuolys: vietinės žymos ir asmeniniai nustatymai (neversionuojami)
 .claude/.wiki-drift-last-prompted

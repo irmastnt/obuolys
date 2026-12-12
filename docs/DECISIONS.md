@@ -1,0 +1,133 @@
+---
+type: decisions
+created: 2026-12-06
+updated: 2026-12-12
+---
+
+# Sprendimų žurnalas
+
+Svarbūs projekto sprendimai chronologine tvarka. Naują sprendimą pridėk apačioje (data, sprendimas, priežastis), tada paleisk `mempalace mine .`.
+
+---
+
+## 2026-12-06 — Mini CRM apimtis (scope A)
+
+**Šaltiniai:** `docs/superpowers/specs/2026-12-06-mini-crm-design.md, docs/requirements/REQ-2026-12-06-001-mini-crm.md`
+
+**Sprendimas:** kuriamas asmeninis mini CRM mokymosi tikslu ant `obuolys-vibe` (Next.js 16.2) starterio. CSV importo ir eksporto nėra. Duomenų bazė - vietinė Supabase per Docker. Kodą rašo Claude pagal dizaino dokumentą ir PRD, naudodamas projekto POW workflow (PRD → tasks → implementacija → verifikacija).
+
+**Priežastis:** vartotojas mokosi ir nėra programuotojas, todėl mažesnė apimtis reiškia suprantamą ir užbaigiamą projektą. Rinkos tyrimas (HubSpot, Pipedrive, Attio, Folk) parodė MVP minimumą: kontaktai, įmonės, sandoriai su pipeline, užrašai ir veiklos.
+
+**Dokumentai:** `docs/superpowers/specs/2026-12-06-mini-crm-design.md` (patvirtintas), `docs/requirements/REQ-2026-12-06-001-mini-crm.md` (FR-1…FR-12).
+
+---
+
+## 2026-12-06 — FR-5a: susietų įrašų nuosavybė tikrinama RLS `EXISTS` sąlyga
+
+**Šaltiniai:** `docs/requirements/REQ-2026-12-06-001-mini-crm.md`
+
+**Sprendimas:** kai įrašas rodo į kitą įrašą (pvz. sandoris → kontaktas ar įmonė), RLS `INSERT`/`UPDATE` politika su `EXISTS` patikrina, kad susietas įrašas priklauso tam pačiam vartotojui.
+
+**Priežastis:** Postgres foreign key patikra apeina RLS. Be `EXISTS` vartotojas galėtų prisegti svetimą kontaktą, jei žino jo id.
+
+**Atmesta alternatyva:** tikrinti tik serverio kode. Duomenų bazės lygio apsaugos neapeina joks kodo kelias.
+
+**Kompromisas:** šiek tiek sudėtingesnės politikos, bet saugumas garantuotas pačioje duomenų bazėje.
+
+---
+
+## 2026-12-06 — FR-6: automatiniai laukai per DB trigger'ius
+
+**Šaltiniai:** `docs/requirements/REQ-2026-12-06-001-mini-crm.md`
+
+**Sprendimas:** automatiniai laukai (pvz. `updated_at`, veiklų istorija) pildomi Postgres trigger'iais, o ne logika Server Actions kode.
+
+**Priežastis:** trigger'is suveikia visada, nepriklausomai nuo to, kuris kodo kelias keičia duomenis, todėl jo negalima „pamiršti“.
+
+**Atmesta alternatyva:** logika aplikacijos kode - dubliavimo ir pamiršimo rizika.
+
+**Kompromisas:** logika mažiau matoma TypeScript kode; ją būtina dokumentuoti migracijose (su `UP` + `DOWN`).
+
+---
+
+## 2026-12-06 — Mini CRM technologijų taisyklės (Next.js 16.2, Tailwind 4, Supabase)
+
+**Šaltiniai:** `docs/superpowers/specs/2026-12-06-mini-crm-design.md`
+
+Iš Context7 tyrimo:
+
+- **Next.js 16.2:** Turbopack numatytasis; `middleware` pakeistas `proxy.ts`; React 19.2.
+- **Cache atnaujinimas:** naudoti `revalidatePath`, ne `updateTag` (`updateTag` veikia tik su `cacheComponents`, kurio neįjungiame).
+- **Tailwind v4:** CSS-first konfigūracija per `@theme` `globals.css` faile, be `tailwind.config.js`.
+- **Supabase:** publishable raktai (ne senas anon key); serveryje `getClaims()` vartotojo tapatybei; RLS politikose rašyti `(select auth.uid())`, ne `auth.uid()` - greičiau, nes įvertinama vieną kartą užklausai.
+
+**Priežastis:** mokymo duomenys gali būti pasenę, o šios versijos turi lūžtančių pakeitimų (`AGENTS.md`: „This is NOT the Next.js you know“).
+
+---
+
+## 2026-12-10 — Darbo aplinka - WSL (Ubuntu 26.04)
+
+Projektas: `/mnt/d/git/obuolys-vibe`.
+
+- Skriptus leisti su `bash -l` (kad `PATH` turėtų `npx`).
+- `node_modules` perinstaliuoti su `npm ci` WSL viduje - Windows binarai Linux'e neveikia.
+- Playwright MCP reikia Google Chrome: `npx playwright install chrome`; ffmpeg klaida Ubuntu 26.04 nekenksminga. Bibliotekos: `libnss3 libnspr4 libasound2t64`.
+- `sudo npx` neveikia - `sudo` išvalo `PATH`.
+- MemPalace: WSL rūmai pagrindiniai, wing `obuolys_vibe` (`mempalace.yaml`).
+- Windows Git Bash: `claude mcp add … cmd /c` gadina kelią → `MSYS_NO_PATHCONV=1`.
+- Vitest Windows'e leisti iš `D:\` (didžioji raidė).
+
+Patikrinta WSL: `npm run build`, `lint`, `vitest` praeina; E2E testų dar nėra.
+
+---
+
+## 2026-12-11 — ponas-obuolys įskiepio šaltinis - `irmastnt/cwk`
+
+**Šaltiniai:** `.claude/settings.json`
+
+**Sprendimas:** `.claude/settings.json` → `extraKnownMarketplaces."ponas-obuolys-workflow"` rodo į GitHub `irmastnt/cwk`, `enabledPlugins` įjungia `ponas-obuolys@ponas-obuolys-workflow`, o `autoUpdate: true` įrašytas projekto nustatymuose.
+
+**Priežastis:** naudojama vartotojo `cwk` versija visame projekte. `po-bootstrap.sh autoupdate` neleidžiamas, nes jis į `~/.claude/settings.json` įrašytų originalią saugyklą `ponas-obuolys/ponas-obuolys-workflow`. Todėl `BOOT verify` rodo „auto-update neįjungtas“ - tai tikėta, nes jis tikrina tik globalius nustatymus.
+
+**Žinoma problema:** `cwk` repo `.sh` skriptai saugomi kaip `100644` (be vykdymo teisės), todėl matosi „hook failed“. Taisymas - `cwk` šaka `fix/executable-scripts`; laikinai - `chmod +x` plugin cache kataloge.
+
+---
+
+## 2026-12-11 — `AGENTS.md` kanoninis, `CLAUDE.md` plonas adapteris
+
+**Šaltiniai:** `AGENTS.md, CLAUDE.md`
+
+**Sprendimas:** visos projekto instrukcijos (Karpathy principai, konstitucija, CWK skyrius) gyvena `AGENTS.md`. `CLAUDE.md` turi tik `@AGENTS.md` importą ir „Claude pastabos“. Naujas taisykles rašyti į `AGENTS.md`.
+
+**Priežastis:** viena tiesos vieta abiem aplinkoms (Claude ir Codex); docs-gate nebeblokuoja dėl nesinchronizuotų kopijų.
+
+**Pamoka:** pirmą kartą migracija buvo padaryta neprašius ir atmesta; vėliau vartotojas ją pasirinko pats (`/po-adapt` 7a). Struktūrinių pakeitimų nedaryti be aiškaus sutikimo. Migracija commit'inama kartu (`AGENTS.md` + `CLAUDE.md`), nes docs-gate tikrina, kad visas senas `CLAUDE.md` turinys perkeltas į `AGENTS.md`.
+
+---
+
+## 2026-12-11 — Commit patikros konfigūracija po `/po-adapt`
+
+**Šaltiniai:** `.po-config.json, .claude/hooks/pre-commit.sh`
+
+`/po-adapt` atsakymai: `1c; 2c; 2.1a; 3a; 4a; 5b; 6a; 7a; 8a; 9b; 10a; 11a; 12b`.
+
+- Režimas `combined` - vienas `claude --model sonnet` kvietimas.
+- `enabled_guards`: `risk-assessor`, `file-size-guard`, `security-guard`, `test-coverage-guard`, `db-migration-guard`, `dependency-guardian`. `language-guard` sąmoningai išjungtas (naudoti rankiniu `/po-lang-review`).
+- Tikrintojų aprašai `.claude/po-guards/`; projekto `pre-commit.sh` pataisytas ieškoti ten ir užfiksuotas `po-sync.sh pin` (git paleidiklis pasitiki tik `.git/po-trusted.sha256` sumomis).
+- `wiki_gate` ir `docs_gate` blokuoja nuo 3 commit'ų atsilikimo; docs stebimi aplankai: `app/`, `lib/`, `components/`, `supabase/migrations/`; atskaitos taškas `0f78f3e`.
+- docs-gate neišjunginėti (vartotojas atmetė `block_commit_on_drift=false`).
+- Automatinis Prettier formatavimas, `danger_guard`, `verify_gate` = `remind`; būsenos juosta globaliai; seni `.claude/agents` dublikatai palikti (9b).
+- `.claude/settings.local.json` išimtas iš git ir įtrauktas į `.gitignore`.
+
+**Gotcha:** jei `.po-config.json` yra staged, patikra naudoja HEAD reikšmes (apsauga nuo nusileidimo), todėl konfigūracijos pakeitimus commit'inti atskirai.
+
+---
+
+## 2026-12-11 — Darbo susitarimai su vartotoju
+
+- Vartotojas commit'ina pats. Claude necommit'ina ir nepush'ina be aiškaus prašymo - tik pasiūlo komandas.
+- Vartotojas nėra programuotojas: aiškinti lietuviškai, paprastai, be žargono, visada su „kodėl“.
+- Struktūros neperdaryti neprašius.
+- Saugos patikros neišjungiamos kaip „lengvas sprendimas“ - ieškoti būdo, kad patikra praeitų teisingai.
+- Wiki drift priminimą galima nutildyti (`git rev-parse HEAD > .claude/.wiki-drift-last-prompted`) tik kai commit'ai yra vien konfigūracija.
+- MemPalace: pokalbių nuorašai lieka tik kompiuteryje; sprendimai saugomi git'e faile `docs/DECISIONS.md`.
