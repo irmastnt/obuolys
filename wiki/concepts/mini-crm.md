@@ -51,6 +51,11 @@ užduotys, veiklos istorija. Kiekvienas vartotojas mato tik savo duomenis (RLS).
   (`{ error?, ok? }`). Lenta `components/deals/kanban-board.tsx` (+ `kanban-column`, `deal-card`, `board-state.ts`
   su `BoardDeal` tipu): `useDraggable`/`useDroppable`, `useOptimistic`, nepavykus - kortelė grįžta ir `toast.error`.
 
+- **B3 (6 užduotis, pabaiga):** `app/(app)/deals/page.tsx` (lenta, filtras `?company=` per
+  `components/deals/company-filter.tsx` ir `lib/deals.ts` `companyFilter()`), `components/deals/deal-form.tsx`
+  (kurti, redaguoti, ištrinti), `toBoardDeal()` `board-state.ts`. E2E `tests/e2e/deals.spec.ts` (vilkimas pele).
+- Klaidų puslapis `app/(app)/error.tsx` - lietuviškas, su „Bandyti dar kartą“ (vietoj angliško Next numatytojo).
+
 ## Svarbūs sprendimai kode
 
 - `formatEuro`: `€` prieš skaičių (dizainas), tūkstančių skirtukas - nelaužiamas tarpas U+00A0;
@@ -68,6 +73,7 @@ užduotys, veiklos istorija. Kiekvienas vartotojas mato tik savo duomenis (RLS).
   kad naršyklė nerodytų angliškų pranešimų.
 - FR-6a trigeris nėra `security definer` - kontakto ieško vartotojo teisėmis, todėl svetimos įmonės „ištraukti“
   negalima. Išvalius sandorio įmonę, kai kontaktas turi įmonę, ji vėl užpildoma (tiesioginis FR-6a skaitymas).
+- `?company=` reikšmė naudojama tik jei tai vartotojo įmonės id; kitaip rodomi visi sandoriai (be klaidos).
 - Lentoje kortelė numetama stulpelio gale (`nextPosition()`); rikiavimas stulpelio viduje nedaromas,
   `@dnd-kit/helpers` `move()` kol kas nenaudojamas.
 - Paieška per `.or()`: `ilikeAnyFilter()` reikšmę apgaubia kabutėmis (PostgREST), todėl kableliai, skliaustai ir

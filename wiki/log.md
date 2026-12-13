@@ -112,3 +112,12 @@ Chronologinis įrašas, ką Memoriki / Claude Code atnaujino wiki'je.
 - [[wiki/concepts/mini-crm]] (B2)
 
 **Naujos įžvalgos:** kartojant `--coverage.include` Vitest palieka tik paskutinį šabloną - naudoti vieną `{a,b,c}` šabloną. Du vienu metu veikiantys Next dev serveriai / build'ai gadina `.next` (ChunkLoadError) - E2E leisti vienam. E2E pagavo realią klaidą: varnelė keitėsi tik po serverio atsakymo.
+
+## 2026-12-13 - task-batch
+
+**Šaltinis:** `docs/tasks/tasks-REQ-2026-12-06-001-mini-crm.md` 6 užduoties pabaiga (6.6, 6.7 forma, 6.8 E2E); `app/(app)/error.tsx`; `playwright.config.ts`
+**Veiksmas:** sandorių puslapis su filtru ir forma; lietuviškas klaidos puslapis; E2E perjungti į produkcinį build'ą (`npm run build && npm run start`) ir lokaliai.
+**Paveikti puslapiai:**
+- [[wiki/concepts/mini-crm]] (B3 pabaiga, klaidos puslapis)
+
+**Naujos įžvalgos:** `next dev` projekte WSL'e ant `D:` disko lygiagrečių E2E metu kartais atiduoda nepilnus JS failus (trace: „Unexpected end of input“) - puslapis neatgyja, vilkimas ir nukreipimai „nepavyksta“ atsitiktinai. Ne programos klaida - todėl E2E visada su produkciniu build'u. dnd-kit pelės vilkimas prasideda po 200 ms arba 5 px, bet nutrūksta, jei pelė pasislenka > 10 px anksčiau nei suveikia laikmatis - E2E pirmas judesys 6 px.
