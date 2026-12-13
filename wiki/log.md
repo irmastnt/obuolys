@@ -85,3 +85,12 @@ Chronologinis įrašas, ką Memoriki / Claude Code atnaujino wiki'je.
 - [[wiki/concepts/mini-crm]] (A3 būsena, auth sprendimai)
 
 **Naujos įžvalgos:** Playwright 1.59 neatsisiunčia naršyklės Ubuntu 26.04 (WSL) - `npm run test:e2e` krenta „Executable doesn't exist“; naujesnė versija naudoja jau esančią `chromium-1259`. `secret-scan` blokuoja URL su `vardas:slaptažodis@` net ir vietiniam `postgres:postgres` - tokių eilučių `.env.example` nelaikyti. Pirmas `npm run dev` po naujų maršrutų kartais grąžina 404 - padeda perkrovimas.
+
+## 2026-12-13 - task-batch
+
+**Šaltinis:** `docs/tasks/tasks-REQ-2026-12-06-001-mini-crm.md` 3 užduotis baigta; 6 užduoties dalis (6.1, 6.2, 6.5, 6.7 lenta); migracija `20261213141230`
+**Veiksmas:** 3 užduotis praėjo auditą (GO); Playwright atnaujintas iki 1.66; `@dnd-kit/react` 0.5.4; FR-6a trigeris su 14 SQL testų (iš viso 116); sandorių veiksmai ir kanban lenta su testais.
+**Paveikti puslapiai:**
+- [[wiki/concepts/mini-crm]] (A3 baigta, B3 dalis, sprendimai)
+
+**Naujos įžvalgos:** Vitest `--coverage.include` kelias su `(app)` skliaustais neveikia (skliaustai - šablono simboliai) - naudoti `app/**/deals/actions.ts`. Trigerio funkcijos neatsiranda `database.types.ts`. Kai du agentai dirba lygiagrečiai, `npm run build` leisti tik vienam (bendras `.next` aplankas).

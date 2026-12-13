@@ -77,7 +77,7 @@ Jei pakeitimai liečia Playwright scenarijus:
 npm run test:e2e
 ```
 
-Jei pakeitimai liečia RLS ar DB:
+Jei pakeitimai liečia RLS ar DB (pgTAP testai `supabase/tests/`, reikia paleisto `npx supabase start`):
 
 ```bash
 npm run test:rls
