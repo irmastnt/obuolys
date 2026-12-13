@@ -260,9 +260,20 @@ decisions: docs/DECISIONS.md
     - 2026-12-13: etapas keičiamas per redagavimo dialogą (vilkimas jau `deals.spec.ts`); antras vartotojas - atskiras
       naršyklės kontekstas (sandoriai, įmonės, kontaktai tušti). 1/1 ✓ (produkcinis build'as), eslint + tsc ✓.
   - [x] 8.2 CI (`.github/workflows/ci.yml` 77-84 eil.): E2E reikia Supabase — **sprendimas vartotojui** (rekomendacija: `supabase/setup-cli` + `supabase start` CI'e; alternatyva — E2E tik lokaliai)
-  - [ ] 8.3 👤 `npx supabase db reset`; tada `npm run build`, `npm run lint`, `npx tsc --noEmit`, `npx vitest run --coverage`, `npm run test:e2e`, `npm run test:rls`
-  - [ ] 8.4 `completion-auditor`, `pre-deploy`, `/po-lang-review` (visa UI)
-  - [ ] 8.5 `AGENTS.md`, `docs/DECISIONS.md` → `/po-wiki-update` → `mempalace mine .`
+  - [x] 8.3 👤 `npx supabase db reset`; tada `npm run build`, `npm run lint`, `npx tsc --noEmit`, `npx vitest run --coverage`, `npm run test:e2e`, `npm run test:rls`
+    - 2026-12-13: 👤 `db reset` ✓; build ✓, lint ✓, tsc ✓, vitest 254/254 (padengimas: 83 % sakinių, 82 % eilučių), E2E 8/8 ✓, `test:rls` 166/166 ✓.
+  - [x] 8.4 `completion-auditor`, `pre-deploy`, `/po-lang-review` (visa UI)
+    - 2026-12-13: `completion-auditor` GO (FR-1…FR-12); `pre-deploy` WARN; `language-guard` (redaktorius, vietoj
+      `/po-lang-review`, kurio sesijoje nėra) WARN. Pataisyta: pranešimai su tašku ir vienodi („Pasirinkta netinkama
+      įmonė.“, „Užrašas sukurtas.“), istorijos etiketė su dvitaškiu, LT komentarai → EN, `ContactPage`/`CompanyPage`
+      ≤ 50 eil. (`loadContact`/`loadCompany`, `ContactDetails`), naujas `tests/lib/supabase-server.test.ts`.
+      Po pataisų: lint ✓, tsc ✓, vitest 258/258 (83,9 % sakinių), E2E 8/8 ✓.
+    - Atidėta (vartotojo sprendimas): istorijos teksto keitimas DB (`activity_summary`), `DealForm` 57 / `KanbanBoard`
+      51 eil., ilgi testai, CI padengimo slenkstis, nbsp „El. paštas“, `weak_password` tekstas.
+      👤 `.env.example`: pašalinti Stripe/Resend šablono eilutes (Claude neleidžiama redaguoti).
+  - [x] 8.5 `AGENTS.md`, `docs/DECISIONS.md` → `/po-wiki-update` → `mempalace mine .`
+    - 2026-12-13: `AGENTS.md` 2.4 (full-flow E2E) ir 2.5 (pranešimų taisyklė); `docs/DECISIONS.md` - galutinės
+      patikros sprendimai; wiki (`/wiki-update`, vietoj `/po-wiki-update`): `mini-crm.md`, `log.md`; `mempalace mine .` ✓.
   - [ ] 8.6 `/po-report` — ataskaita vartotojui paprasta kalba su ekrano nuotraukomis
 
 ## Execution Strategy
@@ -294,9 +305,10 @@ FINAL VERIFICATION:
 - `components/ui/*` — base-ui pagrindu (button, card, dialog, input, label, select, badge, sonner, dropdown-menu, separator)
 - `vitest.config.ts` — testai tik `tests/**`; `tests/rls/**` ir `tests/e2e/**` išskirti
 - `playwright.config.ts` — projektai chromium + webkit (WSL ir CI įdiegtas tik chromium)
+- `tests/lib/supabase-server.test.ts` — 8.4: serverio Supabase klientas (slapukai, env)
 - `tests/e2e/full-flow.spec.ts` — 8.1: visas kelias nuo registracijos iki istorijos + antro vartotojo izoliacija
 - `.gitignore` — `.env*` taisyklės
-- `.github/workflows/ci.yml` — CI: lint, `tsc`, `test:run`, build, E2E (tik chromium, be Supabase)
+- `.github/workflows/ci.yml` — CI: lint, `tsc`, `test:run`, build, `supabase start` + `test:rls` + E2E (tik chromium; 8.2 A variantas)
 - `CONTRIBUTING.md` 83 eil., `.github/pull_request_template.md` 26 eil. — mini `npm run test:rls` (pavadinimas lieka)
 - `.po-config.json` — `types_regen_cmd: npm run db:types` (veiks ir po 1.3)
 - `supabase/` (naujas) — `config.jsonc`, `migrations/`, `rollbacks/`, `tests/`
@@ -374,4 +386,4 @@ Tvarka sutampa su PRD „Safe Execution Order“: rizikingos DB dalys daromos ta
 
 ## Open Questions
 
-- **CI ir Supabase (8.2):** ar E2E testai GitHub'e turi paleisti Supabase, ar E2E lieka tik lokaliai? Reikia nuspręsti prieš push'inant 3 užduotį.
+- ~~**CI ir Supabase (8.2):**~~ išspręsta: CI paleidžia Supabase (A variantas).

@@ -17,7 +17,7 @@ const DELETE_FAILED = "Nepavyko ištrinti sandorio. Bandykite dar kartą.";
 const idSchema = z.uuid();
 const moveSchema = z.object({
   id: idSchema,
-  stage: z.enum(STAGE_VALUES, { error: "Netinkamas etapas" }),
+  stage: z.enum(STAGE_VALUES, { error: "Netinkamas etapas." }),
   position: z.number().int().min(0),
 });
 

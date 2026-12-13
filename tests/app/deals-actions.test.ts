@@ -63,13 +63,13 @@ describe("without a signed-in user", () => {
 describe("bad input", () => {
   it("createDeal rejects an empty title without a DB call", async () => {
     const state = await createDeal({}, form({ ...validDeal, title: " " }));
-    expect(state.error).toBe("Įveskite pavadinimą");
+    expect(state.error).toBe("Įveskite pavadinimą.");
     expect(from).not.toHaveBeenCalled();
   });
 
   it("createDeal rejects a negative amount", async () => {
     const state = await createDeal({}, form({ ...validDeal, amount: "-1" }));
-    expect(state.error).toBe("Suma negali būti neigiama");
+    expect(state.error).toBe("Suma negali būti neigiama.");
     expect(from).not.toHaveBeenCalled();
   });
 

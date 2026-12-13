@@ -170,3 +170,17 @@ Patikrinta WSL: `npm run build`, `lint`, `vitest` praeina; E2E testų dar nėra.
 - Kaina: ištrinto kontakto užrašų ir užduočių įrašai lieka DB be jokios nuorodos, todėl ekrane nematomi.
   Vartotojo ištrynimas (`auth.users`) vis dar ištrina visą jo istoriją.
 - Atmesta: B (istorija ištrinama kartu su kontaktu ar įmone).
+
+---
+
+## 2026-12-13 — Galutinė patikra (8 užduotis): kalba ir kas atidėta
+
+**Šaltiniai:** `docs/tasks/tasks-REQ-2026-12-06-001-mini-crm.md` 8.4, `language-guard` ir `pre-deploy` ataskaitos
+
+- **Istorijos eilutė „Sukurta: Kontaktas „Jonas““:** po veiksmo etiketės dedamas dvitaškis (`ActivityList`).
+  Kodėl: kalbos peržiūra pažymėjo didžiąją raidę ir giminės nederinimą („Sukurta Užrašas“); dvitaškis tai išsprendžia
+  be DB pakeitimo. Atmesta (kol kas): perrašyti `activity_summary()` SQL - reikėtų naujos migracijos, testų ir `db reset`.
+- **UI pranešimai** (validacija, toast) - pilni sakiniai su tašku; naujas įrašas visur „sukurtas/sukurta“ (ne „pridėtas“).
+- **Atidėta:** `DealForm` (57 eil.) ir `KanbanBoard` (51 eil.) neskaidomi - vos virš ribos; ilgi testai paliekami
+  (vientisas scenarijus); CI padengimo slenkstis (`coverage.thresholds`) - atskiras sprendimas.
+- **E2E „visas kelias“** (`tests/e2e/full-flow.spec.ts`) etapą keičia per redagavimo dialogą; vilkimą tikrina `deals.spec.ts`.

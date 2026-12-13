@@ -33,10 +33,10 @@ describe("ActivityList", () => {
     );
     const items = screen.getAllByRole("listitem");
     expect(items).toHaveLength(2);
-    expect(within(items[0]).getByText("Pakeistas etapas")).toBeInTheDocument();
+    expect(within(items[0]).getByText("Pakeistas etapas:")).toBeInTheDocument();
     expect(within(items[0]).getByText("Sandoris „Svetainė“: Naujas → Derybos")).toBeInTheDocument();
     expect(within(items[0]).getByText("2026-12-13 18:45")).toBeInTheDocument();
-    expect(within(items[1]).getByText("Sukurta")).toBeInTheDocument();
+    expect(within(items[1]).getByText("Sukurta:")).toBeInTheDocument();
     expect(within(items[1]).getByText("2026-12-13 14:05")).toBeInTheDocument();
     expect(screen.queryByText("Veiklos įrašų dar nėra.")).not.toBeInTheDocument();
   });
@@ -47,6 +47,6 @@ describe("ActivityList", () => {
         activities={[activity("3", "deleted", "Užrašas: Skambutis", "2026-12-13T10:00:00Z")]}
       />,
     );
-    expect(screen.getByText("Ištrinta")).toBeInTheDocument();
+    expect(screen.getByText("Ištrinta:")).toBeInTheDocument();
   });
 });

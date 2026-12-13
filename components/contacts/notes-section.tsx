@@ -52,7 +52,7 @@ function NoteForm({ contactId, note }: { contactId: string; note?: Note }) {
       title={note ? "Redaguoti užrašą" : "Naujas užrašas"}
       triggerLabel={note ? "Redaguoti" : "Naujas užrašas"}
       triggerVariant={note ? "outline" : "default"}
-      successMessage={note ? "Užrašas atnaujintas." : "Užrašas pridėtas."}
+      successMessage={note ? "Užrašas atnaujintas." : "Užrašas sukurtas."}
       action={note ? updateNote.bind(null, contactId, note.id) : createNote.bind(null, contactId)}
     >
       <TextAreaField label="Tekstas" name="body" defaultValue={note?.body} autoFocus />

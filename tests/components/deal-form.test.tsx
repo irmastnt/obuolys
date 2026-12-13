@@ -56,7 +56,7 @@ describe("DealForm (create)", () => {
   });
 
   it("sends the form fields to createDeal and shows the server's error", async () => {
-    actions.createDeal.mockResolvedValue({ error: "Pasirinkite kontaktą, įmonę arba abu" });
+    actions.createDeal.mockResolvedValue({ error: "Pasirinkite kontaktą, įmonę arba abu." });
     render(<DealForm options={options} />);
     fireEvent.click(screen.getByRole("button", { name: "Naujas sandoris" }));
     fireEvent.change(await screen.findByLabelText("Pavadinimas"), {
@@ -66,7 +66,7 @@ describe("DealForm (create)", () => {
     fireEvent.click(screen.getByRole("button", { name: "Išsaugoti" }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent(
-      "Pasirinkite kontaktą, įmonę arba abu",
+      "Pasirinkite kontaktą, įmonę arba abu.",
     );
     const formData: FormData = actions.createDeal.mock.calls[0][1];
     expect(formData.get("title")).toBe("Logotipas");

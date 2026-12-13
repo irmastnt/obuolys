@@ -68,7 +68,7 @@ export function DealForm({ deal, options, defaultCompanyId = null }: DealFormPro
         defaultValue={deal ? deal.companyId : defaultCompanyId}
       />
       <p className="text-muted-foreground text-xs">
-        Pasirinkite kontaktą, įmonę arba abu. Jei nurodysite tik kontaktą, įmonė bus nustatyta pagal kontakto duomenis.
+        Pasirinkite kontaktą, įmonę arba abu. Jei nurodysite tik kontaktą, įmonė bus paimta iš kontakto.
       </p>
       {deal && (
         <ConfirmDelete

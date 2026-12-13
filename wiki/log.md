@@ -169,3 +169,15 @@ Chronologinis įrašas, ką Memoriki / Claude Code atnaujino wiki'je.
 - [[wiki/concepts/zinomos-problemos]] (E2E „strict mode“ dėl istorijos)
 
 **Naujos įžvalgos:** testai tikrino, kad trynimas pavyksta, bet ne tai, ar sena istorija išlieka - tokią spragą rado tik adversarial review. `security-guard` OK, `test-quality-guardian` WARN (pataisyta). Kol Codex radinys neišspręstas, 7 užduotis nežymima `[x]`.
+
+## 2026-12-13 - task-batch
+
+**Šaltinis:** 8 užduotis (8.1-8.5) - `docs/tasks/tasks-REQ-2026-12-06-001-mini-crm.md`, `docs/DECISIONS.md`
+**Veiksmas:** naujas E2E `full-flow.spec.ts` (visas kelias + antro vartotojo izoliacija); pilna patikra ant švarios DB;
+`completion-auditor` GO, `pre-deploy` ir `language-guard` WARN - pataisyta (pranešimų skyryba ir terminai, istorijos
+dvitaškis, dviejų puslapių skaidymas, `tests/lib/supabase-server.test.ts`); `AGENTS.md` 2.4-2.5 papildyti.
+**Paveikti puslapiai:**
+- [[wiki/concepts/mini-crm]] (8 užduoties būsena, istorijos eilutės formatas)
+
+**Naujos įžvalgos:** istorijos tekstas kuriamas DB, todėl kalbos pataisa jame kainuoja migraciją ir `db reset`;
+pigiau sutvarkyti rodymą programoje. `.env.example` Claude redaguoti negali - šablono likučius trina vartotojas.

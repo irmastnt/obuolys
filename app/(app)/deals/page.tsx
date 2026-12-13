@@ -63,7 +63,7 @@ export default async function DealsPage({ searchParams }: DealsPageProps) {
           description={
             canCreate
               ? "Sukurkite pirmą sandorį ir sekite jį lentoje nuo pirmo skambučio iki laimėjimo."
-              : "Sandoris susiejamas su kontaktu arba įmone, todėl pirmiausia sukurkite kontaktą."
+              : "Sandoris susiejamas su kontaktu arba įmone, todėl pirmiausia sukurkite kontaktą arba įmonę."
           }
           action={
             createButton || (

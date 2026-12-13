@@ -1,4 +1,4 @@
-// Veiksmai iš activities.action (dizainas 6.1).
+// Labels for activities.action (design 6.1).
 export const ACTIVITY_LABELS = {
   created: "Sukurta",
   updated: "Atnaujinta",
@@ -12,7 +12,7 @@ export function activityLabel(action: ActivityAction): string {
   return ACTIVITY_LABELS[action];
 }
 
-// Laiko juosta nurodyta aiškiai: serveris (UTC) ir naršyklė parodys tą patį laiką.
+// Explicit time zone: the server (UTC) and the browser show the same time.
 const dateFormatter = new Intl.DateTimeFormat("lt-LT", {
   dateStyle: "medium",
   timeStyle: "short",

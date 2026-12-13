@@ -17,7 +17,7 @@ export function ActivityList({ activities }: { activities: Activity[] }) {
               <div className="flex flex-wrap items-baseline gap-x-2">
                 {/* The DB check constraint allows only the 4 ActivityAction values. */}
                 <span className="font-medium">
-                  {activityLabel(activity.action as ActivityAction)}
+                  {activityLabel(activity.action as ActivityAction)}:
                 </span>
                 <span>{activity.summary}</span>
               </div>

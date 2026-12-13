@@ -64,7 +64,7 @@ test("užrašai ir užduotys kontakte, /tasks sąrašas", async ({ page }) => {
   ).toBeVisible();
   await page.getByLabel("Tekstas").fill("Skambinti pirmadienį");
   await page.getByRole("button", { name: "Išsaugoti" }).click();
-  await expect(page.getByText("Užrašas pridėtas.")).toBeVisible();
+  await expect(page.getByText("Užrašas sukurtas.")).toBeVisible();
   const note = noteRow(page, "Skambinti pirmadienį");
   await expect(note).toBeVisible();
   await note.getByRole("button", { name: "Redaguoti" }).click();

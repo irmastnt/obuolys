@@ -75,7 +75,7 @@ function TaskForm({ contactId, task }: { contactId: string; task?: Task }) {
       title={task ? "Redaguoti užduotį" : "Nauja užduotis"}
       triggerLabel={task ? "Redaguoti" : "Nauja užduotis"}
       triggerVariant={task ? "outline" : "default"}
-      successMessage={task ? "Užduotis atnaujinta." : "Užduotis pridėta."}
+      successMessage={task ? "Užduotis atnaujinta." : "Užduotis sukurta."}
       action={task ? updateTask.bind(null, contactId, task.id) : createTask.bind(null, contactId)}
     >
       <FormField label="Pavadinimas" name="title" defaultValue={task?.title} autoFocus />

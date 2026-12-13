@@ -31,11 +31,11 @@ describe("dealSchema", () => {
 
   describe("pavadinimas", () => {
     it("privalomas", () => {
-      expect(errorFor({ ...valid, title: "" }, "title")).toBe("Įveskite pavadinimą");
+      expect(errorFor({ ...valid, title: "" }, "title")).toBe("Įveskite pavadinimą.");
     });
 
     it("vien tarpai neskaitomi kaip pavadinimas", () => {
-      expect(errorFor({ ...valid, title: "   " }, "title")).toBe("Įveskite pavadinimą");
+      expect(errorFor({ ...valid, title: "   " }, "title")).toBe("Įveskite pavadinimą.");
     });
 
     it("apkarpomas", () => {
@@ -63,23 +63,23 @@ describe("dealSchema", () => {
 
     it("atmeta neigiamą", () => {
       expect(errorFor({ ...valid, amount: "-1" }, "amount")).toBe(
-        "Suma negali būti neigiama",
+        "Suma negali būti neigiama.",
       );
       expect(errorFor({ ...valid, amount: "-0.01" }, "amount")).toBe(
-        "Suma negali būti neigiama",
+        "Suma negali būti neigiama.",
       );
     });
 
     it("atmeta daugiau nei 2 skaitmenis po kablelio", () => {
       expect(errorFor({ ...valid, amount: "0.001" }, "amount")).toBe(
-        "Suma gali turėti ne daugiau kaip 2 skaitmenis po kablelio",
+        "Suma gali turėti ne daugiau kaip 2 skaitmenis po kablelio.",
       );
       expect(errorFor({ ...valid, amount: "10.555" }, "amount")).toBeDefined();
     });
 
     it("atmeta ne skaičių", () => {
       expect(errorFor({ ...valid, amount: "abc" }, "amount")).toBe(
-        "Suma turi būti skaičius",
+        "Suma turi būti skaičius.",
       );
     });
 
@@ -88,7 +88,7 @@ describe("dealSchema", () => {
         9999999999.99,
       );
       expect(errorFor({ ...valid, amount: "10000000000" }, "amount")).toBe(
-        "Suma per didelė",
+        "Suma per didelė.",
       );
     });
   });
@@ -100,9 +100,9 @@ describe("dealSchema", () => {
 
     it("atmeta reikšmę ne iš sąrašo", () => {
       expect(errorFor({ ...valid, stage: "archived" }, "stage")).toBe(
-        "Pasirinkite etapą",
+        "Pasirinkite etapą.",
       );
-      expect(errorFor({ ...valid, stage: "Naujas" }, "stage")).toBe("Pasirinkite etapą");
+      expect(errorFor({ ...valid, stage: "Naujas" }, "stage")).toBe("Pasirinkite etapą.");
     });
   });
 
@@ -119,16 +119,16 @@ describe("dealSchema", () => {
 
     it("reikalauja kontakto, įmonės arba abiejų (dizainas 6.1)", () => {
       expect(errorFor({ ...valid, contact_id: "", company_id: "" }, "contact_id")).toBe(
-        "Pasirinkite kontaktą, įmonę arba abu",
+        "Pasirinkite kontaktą, įmonę arba abu.",
       );
     });
 
     it("atmeta netinkamą id", () => {
       expect(errorFor({ ...valid, contact_id: "123" }, "contact_id")).toBe(
-        "Netinkamas kontaktas",
+        "Pasirinktas netinkamas kontaktas.",
       );
       expect(errorFor({ ...valid, company_id: "x" }, "company_id")).toBe(
-        "Netinkama įmonė",
+        "Pasirinkta netinkama įmonė.",
       );
     });
   });

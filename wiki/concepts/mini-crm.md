@@ -66,6 +66,11 @@ užduotys, veiklos istorija. Kiekvienas vartotojas mato tik savo duomenis (RLS).
   `company_id` FK `on delete set null`, istorija išlieka ištrynus kontaktą ar įmonę (vartotojo sprendimas A,
   `docs/DECISIONS.md`). Ištrinto kontakto užrašų ir užduočių įrašai lieka DB be nuorodų (ekrane nematomi).
 - Klaidų puslapis `app/(app)/error.tsx` - lietuviškas, su „Bandyti dar kartą“ (vietoj angliško Next numatytojo).
+- **8 užduotis (galutinė patikra, 2026-12-13):** E2E `tests/e2e/full-flow.spec.ts` - registracija → įmonė →
+  kontaktas → sandoris → „Derybos“ (per redagavimo dialogą) → istorija; antras vartotojas (`browser.newContext()`)
+  mato tuščius sąrašus. Ant švarios DB: vitest 258, E2E 8/8, `test:rls` 166. `completion-auditor` GO (FR-1…FR-12).
+  Po kalbos peržiūros: pranešimai su tašku, „sukurtas“ vietoj „pridėtas“, istorijos etiketė su dvitaškiu
+  („Sukurta: …“). `ContactPage`/`CompanyPage` išskaidyti (`loadContact`/`loadCompany`, `ContactDetails`).
 
 ## Svarbūs sprendimai kode
 
@@ -89,6 +94,8 @@ užduotys, veiklos istorija. Kiekvienas vartotojas mato tik savo duomenis (RLS).
   `@dnd-kit/helpers` `move()` kol kas nenaudojamas.
 - Paieška per `.or()`: `ilikeAnyFilter()` reikšmę apgaubia kabutėmis (PostgREST), todėl kableliai, skliaustai ir
   taškai filtro nebeatkeičia; testuota ir E2E su `a,b)`. `*` lieka pakaitos simboliu.
+- Istorijos eilutė = etiketė (`activityLabel()`) + „:“ + DB `activity_summary()` tekstas. Didžioji raidė po
+  dvitaškio sąmoninga; perrašyti SQL tekstą atidėta (`docs/DECISIONS.md` 2026-12-13 galutinė patikra).
 - Įmonės `website` rodomas kaip tekstas; prieš darant jį nuoroda - leisti tik `http(s)`.
 
 - Istorija: rašoma tik kai pasikeitė kas nors be `updated_at` ir `position` (perstūmimas stulpelyje neįrašomas);
