@@ -225,7 +225,7 @@ decisions: docs/DECISIONS.md
     - 2026-12-13: `tests/lib/activity.test.ts` jau buvo; E2E `deals.spec.ts` 7 žingsnis - etapo keitimas kontakto puslapio istorijoje, ištrintas sandoris įmonės puslapyje (1/1 ✓, produkcinis build'as); `ActivityList` gavo `aria-label` (sritis „Veiklos istorija“).
   - [x] 7.6 Etapo pabaiga: `AGENTS.md` → `/po-wiki-update` → `mempalace mine .`
     - 2026-12-13: `AGENTS.md` 2.5 papildytas (istorija); wiki atnaujintas (`/po-wiki-update`), `mempalace mine .` ✓.
-  - RISK FLOOR: high (supabase/tests/*.sql)
+  - RISK FLOOR: high (supabase/tests/\*.sql)
   - DoD Phase A: pass (2026-12-13T17:47:17Z, atspaudas eb83aa5f6cb9); `test:rls` 158/158 ✓; E2E 7/7 ✓ (produkcinis build'as); padengimas `lib/activity.ts`, `components/activity/activity-list.tsx` - 100 %.
     - E2E `notes-tasks.spec.ts` krito (istorija kartoja užrašo tekstą → 2 `listitem`); paieška apribota skiltimis „Užrašai“/„Užduotys“.
   - POST: `security-guard` OK (2 žemos pastabos, be veiksmų); `test-quality-guardian` WARN - pataisyta (05_activities 43 patikros).
@@ -256,7 +256,9 @@ decisions: docs/DECISIONS.md
     - _Verify_:
       - `npm run build`, `npm run lint`, `npx vitest run`, `npm run test:e2e`, `npm run test:rls` (G-4)
       - playwright — registracija → įmonė → kontaktas → sandoris → „Derybos“ → istorija; antras vartotojas mato tuščią
-  - [ ] 8.1 `tests/e2e/full-flow.spec.ts`: registracija → įmonė → kontaktas → sandoris → „Derybos“ → istorija; antras vartotojas mato tuščius sąrašus
+  - [x] 8.1 `tests/e2e/full-flow.spec.ts`: registracija → įmonė → kontaktas → sandoris → „Derybos“ → istorija; antras vartotojas mato tuščius sąrašus
+    - 2026-12-13: etapas keičiamas per redagavimo dialogą (vilkimas jau `deals.spec.ts`); antras vartotojas - atskiras
+      naršyklės kontekstas (sandoriai, įmonės, kontaktai tušti). 1/1 ✓ (produkcinis build'as), eslint + tsc ✓.
   - [x] 8.2 CI (`.github/workflows/ci.yml` 77-84 eil.): E2E reikia Supabase — **sprendimas vartotojui** (rekomendacija: `supabase/setup-cli` + `supabase start` CI'e; alternatyva — E2E tik lokaliai)
   - [ ] 8.3 👤 `npx supabase db reset`; tada `npm run build`, `npm run lint`, `npx tsc --noEmit`, `npx vitest run --coverage`, `npm run test:e2e`, `npm run test:rls`
   - [ ] 8.4 `completion-auditor`, `pre-deploy`, `/po-lang-review` (visa UI)
@@ -292,6 +294,7 @@ FINAL VERIFICATION:
 - `components/ui/*` — base-ui pagrindu (button, card, dialog, input, label, select, badge, sonner, dropdown-menu, separator)
 - `vitest.config.ts` — testai tik `tests/**`; `tests/rls/**` ir `tests/e2e/**` išskirti
 - `playwright.config.ts` — projektai chromium + webkit (WSL ir CI įdiegtas tik chromium)
+- `tests/e2e/full-flow.spec.ts` — 8.1: visas kelias nuo registracijos iki istorijos + antro vartotojo izoliacija
 - `.gitignore` — `.env*` taisyklės
 - `.github/workflows/ci.yml` — CI: lint, `tsc`, `test:run`, build, E2E (tik chromium, be Supabase)
 - `CONTRIBUTING.md` 83 eil., `.github/pull_request_template.md` 26 eil. — mini `npm run test:rls` (pavadinimas lieka)
