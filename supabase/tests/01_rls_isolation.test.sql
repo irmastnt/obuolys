@@ -172,8 +172,9 @@ select results_eq($$delete from public.tasks where title = 'B task 2' returning 
   array['B task 2'], 'tasks: B can delete own row');
 
 -- activities: read-only for users (rows are written by DB triggers, task 7).
-select results_eq($$select id from public.activities$$,
-  array['60000000-0000-0000-0000-00000000000b'::uuid], 'activities: B sees only own rows');
+-- Since task 7 the triggers also log the test data above, so check owners, not single ids.
+select results_eq($$select distinct user_id from public.activities$$,
+  array['00000000-0000-0000-0000-00000000000b'::uuid], 'activities: B sees only own rows');
 select throws_ok($$insert into public.activities (entity_type, entity_id, action, summary)
     values ('contact', '20000000-0000-0000-0000-00000000000b', 'created', 'fake')$$,
   '42501', null, 'activities: B cannot insert, even for self');
@@ -191,7 +192,8 @@ select results_eq($$select first_name from public.contacts$$, array['A contact']
 select results_eq($$select title from public.deals$$, array['A deal'], 'A deal row intact');
 select results_eq($$select body from public.notes$$, array['A note'], 'A note row intact');
 select results_eq($$select title from public.tasks$$, array['A task'], 'A task row intact');
-select results_eq($$select summary from public.activities$$, array['A activity'], 'A activity row intact');
+select results_eq($$select summary from public.activities where id = '60000000-0000-0000-0000-00000000000a'$$,
+  array['A activity'], 'A activity row intact');
 select is_empty($$update public.companies set name = 'hacked'
     where id = '10000000-0000-0000-0000-00000000000b' returning id$$,
   'reverse direction: A cannot update B rows');

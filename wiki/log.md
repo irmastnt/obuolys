@@ -149,3 +149,13 @@ Chronologinis įrašas, ką Memoriki / Claude Code atnaujino wiki'je.
 - [[wiki/concepts/zinomos-problemos]] (naujas spąstas: užsidarančio dialogo fonas)
 
 **Naujos įžvalgos:** vilkimas „nesuveikdavo“, nes paspaudimas tekdavo užsidarančio dialogo fonui - trace rodė, kad `moveDeal` POST išvis nesiunčiamas. Produkcinis build'as greitesnis, todėl klaida kartojosi visada. Po dialogo pelės veiksmus daryti tik po `toBeHidden()`.
+
+## 2026-12-13 - task-batch
+
+**Šaltinis:** 7 užduotis (7.1-7.4) `docs/tasks/tasks-REQ-2026-12-06-001-mini-crm.md`; `supabase/migrations/20261213183150_activities_triggers.sql`, `supabase/tests/05_activities.test.sql`, `components/activity/activity-list.tsx`
+**Veiksmas:** veiklos istorijos trigeriai (FR-6) su testais pirma; istorija kontakto ir įmonės puslapiuose; `01_rls_isolation` 2 patikros tikrina savininką, ne vieną id.
+**Paveikti puslapiai:**
+- [[wiki/concepts/mini-crm]] (B4 būsena, istorijos taisyklės)
+- [[wiki/concepts/zinomos-problemos]] (3 nauji spąstai: FK kaskada ir `pg_trigger_depth`, pgTAP collation, commit patikra mato tik diff'ą)
+
+**Naujos įžvalgos:** FK kaskados trigeriai nėra „gilesni“ - `pg_trigger_depth()` jų neatskiria; patikimas požymis - tėvo eilutės nebėra. Testai pirma tai pagavo iš karto. `security definer` pagalbinės funkcijos `public` schemoje matosi `database.types.ts` - EXECUTE atimti ir testuoti.

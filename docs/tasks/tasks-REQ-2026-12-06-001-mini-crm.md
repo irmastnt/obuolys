@@ -195,6 +195,7 @@ decisions: docs/DECISIONS.md
 
 - [ ] **7 Veiklos istorija — trigeriai (B4: FR-6)** [DEPENDS: 2, 4, 5, 6] — **HIGH**
   - **Orchestration**:
+    - _Risk_: high: security definer trigeriai rašo į visų vartotojų istoriją; klaida = duomenų nutekėjimas tarp vartotojų
     - _MCP_:
       - context7 (`query-docs` — Postgres `security definer` + `search_path = ''`, `IS DISTINCT FROM`)
     - _Agents_:
@@ -210,15 +211,22 @@ decisions: docs/DECISIONS.md
       - `npm run test:rls` — created/updated/deleted/stage_changed; trynimo įrašas nerodo į trinamą eilutę;
         `set null` kaskada nerašo triukšmo; izoliacija tarp vartotojų
       - playwright — istorija matoma kontakto ir įmonės puslapiuose
-  - [ ] 7.1 Testai pirma: `supabase/tests/05_activities.test.sql` — created/updated/deleted/stage_changed; trynimo įrašas nerodo į trinamą eilutę; `set null` kaskada nerašo įrašo; nereikšmingas update nerašo; B nemato A įrašų; vartotojas negali įrašyti į `activities` [BLOCKS: 7.2]
-  - [ ] 7.2 Migracija `supabase/migrations/<ts>_activities_triggers.sql`: `public.log_activity()` — `security definer`, `set search_path = ''`, pilnai kvalifikuoti vardai, `user_id` iš `NEW/OLD`, LT `summary`; `AFTER INSERT/UPDATE/DELETE` trigeriai 5 lentelėms + `supabase/rollbacks/<ts>_activities_triggers_down.sql`
-  - [ ] 7.3 👤 `npx supabase db reset`; `npm run test:rls`; `npm run db:types`
-  - [ ] 7.4 `lib/activity.ts` (veiksmo pavadinimai ir datos formatas LT) + `components/activity/activity-list.tsx`; įjungti į `contacts/[id]` ir `companies/[id]` puslapius
+  - PRE (2026-12-13): `db-migration-guard` ir `risk-assessor` agentų projekte nėra (`.claude/agents/`) - jų patikras dengia 7.1 testai ir POST `security-guard`.
+  - [x] 7.1 Testai pirma: `supabase/tests/05_activities.test.sql` — created/updated/deleted/stage_changed; trynimo įrašas nerodo į trinamą eilutę; `set null` kaskada nerašo įrašo; nereikšmingas update nerašo; B nemato A įrašų; vartotojas negali įrašyti į `activities` [BLOCKS: 7.2]
+    - RED patvirtinta 2026-12-13: 38 patikros, 22 krenta be trigerio (likusios 16 - „neturi įvykti“ patikros).
+  - [x] 7.2 Migracija `supabase/migrations/<ts>_activities_triggers.sql`: `public.log_activity()` — `security definer`, `set search_path = ''`, pilnai kvalifikuoti vardai, `user_id` iš `NEW/OLD`, LT `summary`; `AFTER INSERT/UPDATE/DELETE` trigeriai 5 lentelėms + `supabase/rollbacks/<ts>_activities_triggers_down.sql`
+  - [x] 7.3 👤 `npx supabase db reset`; `npm run test:rls`; `npm run db:types`
+    - 2026-12-13: reset (👤) ✓; `supabase test db` 158/158 ✓; `db:types` - atsirado 3 pagalbinės funkcijos (EXECUTE atimta, testas).
+    - Pamoka: FK kaskadų (`set null`/`cascade`) trigeriai veikia tame pačiame `pg_trigger_depth()` lygyje - atpažįstama pagal tai, kad „tėvo“ eilutės nebėra (`activity_parent_deleted`).
+    - `01_rls_isolation`: 2 patikros pakeistos tikrinti savininką, ne vieną id (trigeriai dabar įrašo ir testų duomenis).
+  - [x] 7.4 `lib/activity.ts` (veiksmo pavadinimai ir datos formatas LT) + `components/activity/activity-list.tsx`; įjungti į `contacts/[id]` ir `companies/[id]` puslapius
+    - 2026-12-13: `lib/activity.ts` jau buvo; naujas `components/activity/activity-list.tsx` + testas `tests/components/activity-list.test.tsx` (RED→GREEN); vitest 254 ✓, tsc ✓, lint ✓. Naujausi įrašai viršuje.
   - [ ] 7.5 Testai: `tests/lib/activity.test.ts`; E2E papildyti `tests/e2e/deals.spec.ts` (etapo keitimas matomas istorijoje)
   - [ ] 7.6 Etapo pabaiga: `AGENTS.md` → `/po-wiki-update` → `mempalace mine .`
 
 - [ ] **8 Galutinė patikra, E2E, ataskaita (C)** [DEPENDS: 1-7]
   - **Orchestration**:
+    - _Risk_: medium: galutinė patikra, liečia E2E ir CI; naujos logikos mažai
     - _MCP_:
       - playwright (pilnas E2E scenarijus + antras vartotojas)
     - _Agents_:

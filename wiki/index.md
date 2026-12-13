@@ -18,7 +18,7 @@ updated: 2026-12-13
 
 - [[wiki/concepts/pow-workflow]] - POW darbo eiga: AGENTS.md adapteris, commit patikra, drift
 - [[wiki/concepts/mini-crm]] - mini CRM: būsena, gryna logika, sprendimai kode
-- [[wiki/concepts/zinomos-problemos]] - žinomi spąstai: commit patikra, Vitest, MCP Windows'e
+- [[wiki/concepts/zinomos-problemos]] - žinomi spąstai: commit patikra, E2E, DB trigeriai, Vitest
 
 ## Sources (išoriniai šaltiniai)
 

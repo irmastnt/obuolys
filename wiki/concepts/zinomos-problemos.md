@@ -3,6 +3,7 @@ type: concept
 created: 2026-12-12
 updated: 2026-12-13
 sources:
+  - supabase/migrations/20261213183150_activities_triggers.sql
   - .claude/hooks/pre-commit.sh
   - .claude/settings.json
   - .po-config.json
@@ -99,3 +100,24 @@ Bendras kontekstas: [[wiki/concepts/pow-workflow]], [[wiki/entities/obuolys-vibe
 ### Claude negali liesti `.env*`, `db reset`, `psql`
 - Leidimai draudžia; tai vartotojo žingsniai. Leidžiama: `npx supabase start/status/test db`,
   `npx supabase migration up` (pritaiko naujas migracijas be trynimo).
+
+## Duomenų bazė ir trigeriai (2026-12-13)
+
+### FK kaskada „pro šalį“ paleidžia trigerius tame pačiame lygyje
+- **Simptomas:** ištrynus kontaktą ar vartotoją, trynimas krenta su `23503 ... activities_contact_id_fkey`
+  (arba `activities_user_id_fkey`); istorijoje atsiranda „triukšmo“ įrašų apie `set null`.
+- **Priežastis:** FK `on delete cascade / set null` veiksmų sukelti trigeriai vykdomi tame pačiame
+  `pg_trigger_depth()` lygyje kaip ir paties vartotojo veiksmas, todėl `pg_trigger_depth() > 1` jų neatpažįsta.
+  Trigeris bando įrašyti nuorodą į jau ištrintą „tėvą“.
+- **Ką daryti:** kaskadą atpažinti pagal tai, kad `OLD` eilutės tėvo (savininko, kontakto, įmonės) nebėra -
+  `public.activity_parent_deleted()` migracijoje `20261213183150_activities_triggers.sql`.
+
+### `results_eq`: „could not determine which collation to use“
+- **Priežastis:** `pg_class.relname::text` turi `C` rikiavimą, o tekstinis literalas - numatytąjį.
+- **Ką daryti:** `relname::text collate "default"` ir lyginti per `is()`.
+
+### Commit patikra: „nėra testų“, nors testai yra
+- **Simptomas:** AI tikrintojas blokuoja, nes kodas „be testų“, nors `tests/...` failai egzistuoja ir praeina.
+- **Priežastis:** tikrintojas mato tik `git diff --cached`. Anksčiau commit'inti ir nekeisti testai į jį nepatenka.
+  Taip pat blokuoja, jei commit'e trūksta failų, nuo kurių kodas priklauso (pvz. nepažymėti `lib/auth/`).
+- **Ką daryti:** commit'inti kodą kartu su jo testais ir visomis priklausomybėmis; `--no-verify` nenaudoti.

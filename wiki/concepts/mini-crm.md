@@ -3,6 +3,8 @@ type: concept
 created: 2026-12-13
 updated: 2026-12-13
 sources:
+  - supabase/migrations/20261213183150_activities_triggers.sql
+  - components/activity/activity-list.tsx
   - docs/requirements/REQ-2026-12-06-001-mini-crm.md
   - docs/tasks/tasks-REQ-2026-12-06-001-mini-crm.md
   - docs/superpowers/specs/2026-12-06-mini-crm-design.md
@@ -54,6 +56,12 @@ užduotys, veiklos istorija. Kiekvienas vartotojas mato tik savo duomenis (RLS).
 - **B3 (6 užduotis, pabaiga):** `app/(app)/deals/page.tsx` (lenta, filtras `?company=` per
   `components/deals/company-filter.tsx` ir `lib/deals.ts` `companyFilter()`), `components/deals/deal-form.tsx`
   (kurti, redaguoti, ištrinti), `toBoardDeal()` `board-state.ts`. E2E `tests/e2e/deals.spec.ts` (vilkimas pele).
+- **B4 (7 užduotis, vykdoma; 7.1-7.4 padaryta 2026-12-13):** veiklos istorija.
+  `supabase/migrations/20261213183150_activities_triggers.sql`: `public.log_activity()` (`security definer`,
+  `search_path = ''`, `user_id` iš `NEW/OLD`) + `AFTER INSERT/UPDATE/DELETE` trigeriai 5 lentelėms; pagalbinės
+  `activity_summary()`, `deal_stage_label()`, `activity_parent_deleted()` (EXECUTE atimta iš `anon`/`authenticated`).
+  Testai `supabase/tests/05_activities.test.sql` (39). Rodymas - `components/activity/activity-list.tsx`
+  kontakto (`contact_id`) ir įmonės (`company_id`) puslapiuose, naujausi viršuje. Liko 7.5 (E2E), 7.6.
 - Klaidų puslapis `app/(app)/error.tsx` - lietuviškas, su „Bandyti dar kartą“ (vietoj angliško Next numatytojo).
 
 ## Svarbūs sprendimai kode
@@ -79,6 +87,11 @@ užduotys, veiklos istorija. Kiekvienas vartotojas mato tik savo duomenis (RLS).
 - Paieška per `.or()`: `ilikeAnyFilter()` reikšmę apgaubia kabutėmis (PostgREST), todėl kableliai, skliaustai ir
   taškai filtro nebeatkeičia; testuota ir E2E su `a,b)`. `*` lieka pakaitos simboliu.
 - Įmonės `website` rodomas kaip tekstas; prieš darant jį nuoroda - leisti tik `http(s)`.
+
+- Istorija: rašoma tik kai pasikeitė kas nors be `updated_at` ir `position` (perstūmimas stulpelyje neįrašomas);
+  pakeitus etapą - vienas `stage_changed` („Sandoris „X“: Naujas → Derybos“). Trynimo įrašas nerodo į trinamą
+  eilutę: ištrinto kontakto įrašas lieka tik su įmone, ištrintos įmonės - be ryšių. Kaskados (tėvo nebėra)
+  neįrašomos. Etapų LT pavadinimai SQL'e kartoja `lib/deals.ts` `STAGES` - keičiant, keisti abu.
 
 ## Susiję
 

@@ -155,7 +155,15 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            [_ in never]: never
+            "activity_parent_deleted":
+{ Args: { "o": Json }; Returns: boolean
+                           },
+"activity_summary":
+{ Args: { "old_stage"?: string,"r": Json,"table_name": string }; Returns: string
+                           },
+"deal_stage_label":
+{ Args: { "stage": string }; Returns: string
+                           }
           }
           Enums: {
             "deal_stage": "new"|"contacted"|"negotiation"|"won"|"lost"
