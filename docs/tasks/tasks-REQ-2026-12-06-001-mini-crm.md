@@ -238,7 +238,7 @@ decisions: docs/DECISIONS.md
   - DoD Phase B: CONDITIONAL-GO (`completion-auditor`, 2026-12-13T18:21:47Z, atspaudas 9d5b6aaf04f1). Sąlygos (`db reset` +
     `test:rls` + E2E ant švarios DB) įvykdytos: 166/166, E2E 7/7. Pastaba ateičiai: istorijos sąrašas be `limit`.
 
-- [ ] **8 Galutinė patikra, E2E, ataskaita (C)** [DEPENDS: 1-7]
+- [x] **8 Galutinė patikra, E2E, ataskaita (C)** [DEPENDS: 1-7]
   - **Orchestration**:
     - _Risk_: medium: galutinė patikra, liečia E2E ir CI; naujos logikos mažai
     - _MCP_:
@@ -274,7 +274,11 @@ decisions: docs/DECISIONS.md
   - [x] 8.5 `AGENTS.md`, `docs/DECISIONS.md` → `/po-wiki-update` → `mempalace mine .`
     - 2026-12-13: `AGENTS.md` 2.4 (full-flow E2E) ir 2.5 (pranešimų taisyklė); `docs/DECISIONS.md` - galutinės
       patikros sprendimai; wiki (`/wiki-update`, vietoj `/po-wiki-update`): `mini-crm.md`, `log.md`; `mempalace mine .` ✓.
-  - [ ] 8.6 `/po-report` — ataskaita vartotojui paprasta kalba su ekrano nuotraukomis
+  - [x] 8.6 `/po-report` — ataskaita vartotojui paprasta kalba su ekrano nuotraukomis
+    - 2026-12-13: `docs/reports/2026-12-13-mini-crm.md` + 6 nuotraukos (produkcinis build'as, naujas bandomasis
+      vartotojas). Radinys: 390 px pločio ekrane puslapis išlenda horizontaliai (meniu „Užduotys“ nukirptas).
+    - 8 užd. pažymėta baigta vartotojo sprendimu (2026-12-13) be pakartotinio testų paleidimo po paskutinių
+      pataisymų; šviežias tik `npm run build` ✓.
 
 ## Execution Strategy
 

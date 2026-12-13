@@ -54,7 +54,7 @@ Starter kit yra paruoštas naudoti kaip Next.js bazė naujam produktui arba esam
 | CI lint/typecheck/test/build | Paruošta |
 | Supabase, Vercel, Stripe ir MCP integracijos | Adaptuojama pagal projektą |
 | Vite + React kelias | Suplanuota dokumentuoti |
-| Mini CRM (įmonės, kontaktai, sandorių lenta, užrašai, užduotys, veiklos istorija) | Įgyvendinama: 1-7 užduotys, liko galutinė patikra (`docs/tasks/tasks-REQ-2026-12-06-001-mini-crm.md`) |
+| Mini CRM (įmonės, kontaktai, sandorių lenta, užrašai, užduotys, veiklos istorija) | Įgyvendinta; ataskaita su ekrano nuotraukomis - `docs/reports/2026-12-13-mini-crm.md` |
 
 Repo turi pavyzdinius PRD/task artefaktus `docs/requirements/` ir `docs/tasks/`, kuriuos galima pakeisti savo produkto specifikacija.
 
@@ -114,7 +114,11 @@ npm run db:types          # atnaujina lib/supabase/database.types.ts
 
 `.env.local` reikia `NEXT_PUBLIC_SUPABASE_URL` ir `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (iš `npx supabase status`).
 Puslapiai: `/login`, `/signup`, `/deals`, `/contacts`, `/companies`, `/tasks`. Duomenis saugo RLS:
-kiekvienas vartotojas mato tik savo įrašus. Veiklos istoriją rašo DB trigeriai.
+kiekvienas vartotojas mato tik savo įrašus. Veiklos istoriją rašo DB trigeriai; ištrynus kontaktą ar įmonę,
+ankstesni istorijos įrašai lieka (ryšys tik išvalomas).
+
+Projektui esant `D:` diske per WSL, `npm run dev` kartais atiduoda sugadintus failus (`ChunkLoadError`).
+Tada naudokite `npm run build && npm run start`.
 
 ### Patikrinimai
 
@@ -193,7 +197,8 @@ Papildoma dokumentacija:
 
 ## GitHub workflow’ai
 
-- **CI:** `.github/workflows/ci.yml` paleidžia lint, typecheck, Vitest testus ir production build.
+- **CI:** `.github/workflows/ci.yml` paleidžia lint, typecheck, Vitest testus ir production build; atskiras darbas
+  `e2e` paleidžia vietinį Supabase ir vykdo `npm run test:rls` bei `npm run test:e2e`.
 - **Self-heal:** `.github/workflows/self-heal.yml` gali sukurti PR su AI siūlomu pataisymu po žinomų CI klaidų tipų.
 
 Self-heal workflow’ui reikia `ANTHROPIC_API_KEY` GitHub Actions secrets.
