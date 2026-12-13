@@ -1,0 +1,321 @@
+---
+id: TASK-2026-12-12-001
+title: Mini CRM — užduočių sąrašas
+status: ready
+date: 2026-12-12
+related_prd: docs/requirements/REQ-2026-12-06-001-mini-crm.md
+related_spec: docs/superpowers/specs/2026-12-06-mini-crm-design.md
+decisions: docs/DECISIONS.md
+---
+
+# Tasks for REQ-2026-12-06-001 — Mini CRM
+
+> Eiliškumas = PRD „Safe Execution Order“ (A1 → A2 → A3 → B1 → B2 → B3 → B4 → C).
+> Kiekviena pagrindinė užduotis = atskiras commit'ų paketas; commit'ina vartotojas.
+
+## Bendros taisyklės (galioja visoms užduotims)
+
+- **Vartotojo žingsniai** (Claude jų atlikti negali - saugumo taisyklės): `.env.local` turinio įrašymas,
+  `npx supabase db reset`, bet kokia `psql` komanda. Užduotyse pažymėti 👤.
+- **Etapo pabaiga (drift patikros blokuoja nuo 3 commit'ų):** atnaujinti `AGENTS.md` architektūros aprašą →
+  `/po-wiki-update` → `mempalace mine .`.
+- **Testai:** Vitest — `tests/**/*.test.{ts,tsx}` (kitur Vitest neieško); RLS — `supabase/tests/*.sql` (pgTAP);
+  E2E — `tests/e2e/`.
+- **Ribos:** failas ≤ 300 eil., funkcija ≤ 50, komponentas ≤ 250; padengimas ≥ 80 % paveiktiems failams.
+- **Prieš kodą:** Context7 naujoms bibliotekų API; `karpathy-principles`.
+
+## Tasks
+
+- [ ] **1 Supabase lokaliai, aplinkos kintamieji, komandos (A1: FR-1, FR-2)** [BLOCKS: 2, 3]
+  - **Orchestration**:
+    - _MCP_:
+      - context7 (`query-docs` — Supabase CLI `init/start/test db`, `@supabase/ssr` diegimas)
+    - _Agents_:
+      - `security-guard` (`.env*` gitignore, jokio service_role rakto)
+    - _Guards_:
+      - `dependency-guardian` (PRE — `supabase`, `@supabase/supabase-js`, `@supabase/ssr`)
+      - `security-guard` (POST — raktai ne git'e)
+    - _Skills_:
+      - `ponas-obuolys:karpathy-principles`
+    - _Verify_:
+      - 👤 `npx supabase start` veikia (Docker per WSL); `npx supabase status` rodo URL ir publishable raktą
+      - `npm run test:rls` paleidžia `supabase test db` (tuščias testas praeina)
+      - `npm run db:types` sukuria `lib/supabase/database.types.ts`
+      - `npm run build`, `npm run lint`, `npx vitest run`
+  - [x] 1.1 Įdiegti `@supabase/supabase-js`, `@supabase/ssr` ir dev `supabase` (`package.json`) [BLOCKS: 1.2]
+  - [ ] 1.2 `npx supabase init` → `supabase/config.toml`; `[auth.email] enable_confirmations = false` [BLOCKS: 1.6]
+  - [ ] 1.3 `package.json` 27-29 eil.: `test:rls` → `supabase test db`; `db:types` → `... > lib/supabase/database.types.ts`; `db:reset` palikti (👤 leidžia vartotojas)
+  - [ ] 1.4 `CONTRIBUTING.md` 83 eil. ir `vitest.config.ts` 12 eil.: pašalinti nuorodas į seną `tests/rls/` (RLS testai dabar `supabase/tests/`)
+  - [ ] 1.5 Sukurti `.env.example`: `NEXT_PUBLIC_SUPABASE_URL` (lokalus API adresas iš `supabase status`), `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (publishable raktas; secret/service_role - niekada)
+  - [ ] 1.6 👤 `npx supabase start`; reikšmes iš `npx supabase status` įrašyti į `.env.local` (`.gitignore` 37-39 eil. jau ignoruoja `.env.*`, leidžia `.env.example`)
+  - [ ] 1.7 `.gitignore`: pridėti `supabase/.temp/`, `supabase/.branches/`
+  - [ ] 1.8 `playwright.config.ts` 22-29 eil.: palikti tik `chromium` projektą (WSL ir CI įdiegtas tik chromium; webkit testai dabar krenta)
+  - [ ] 1.9 `.po-config.json`: `typecheck_cmd` = `npx tsc --noEmit` (CI jau tikrina) — **atskiras commit'as**
+  - [ ] 1.10 Testai: `supabase/tests/00_smoke.test.sql` (pgTAP `plan(1)`, `has_schema('public')`); `npm run test:rls` praeina
+  - [ ] 1.11 Etapo pabaiga: `AGENTS.md` (Supabase komandos, `.env.local` vartotojo žingsnis) → `/po-wiki-update` → `mempalace mine .`
+
+- [ ] **2 Duomenų schema + RLS + RLS testai (A2: FR-4, FR-4a, FR-5, FR-5a, FR-5b)** [DEPENDS: 1] [BLOCKS: 3, 4, 5, 6, 7] — **HIGH**
+  - **Orchestration**:
+    - _MCP_:
+      - context7 (`query-docs` — Supabase RLS politikos, pgTAP `supabase test db`, `(select auth.uid())`)
+    - _Agents_:
+      - `security-guard` (RLS kiekvienoje lentelėje, FR-5a EXISTS patikros, anon be prieigos)
+      - `test-quality-guardian` (ar RLS testai tikrai tikrina 2 vartotojų izoliaciją)
+    - _Guards_:
+      - `db-migration-guard` (PRE + POST — UP/DOWN, nedestruktyvu)
+      - `risk-assessor` (PRE — duomenų izoliacija)
+      - `security-guard` (POST)
+    - _Skills_:
+      - `ponas-obuolys:test-driven-development` (RLS testai pirma)
+      - `ponas-obuolys:karpathy-principles`
+    - _Verify_:
+      - 👤 `npx supabase db reset` - migracijos pritaikomos nuo nulio
+      - `npm run test:rls` — 6 lentelės × select/insert/update/delete + 10 svetimo FK atmetimų (FR-5a) + anon
+      - `npm run db:types` atnaujina tipus
+      - → paaiškinimas vartotojui paprasta kalba (G-5)
+  - [ ] 2.1 Testai pirma: `supabase/tests/01_rls_isolation.test.sql` — 2 vartotojai (`auth.users` įrašai transakcijoje, `set local role authenticated` + `request.jwt.claims`); kiekvienai lentelei select/insert/update/delete izoliacija [BLOCKS: 2.2]
+  - [ ] 2.2 Migracija `supabase/migrations/<ts>_crm_schema.sql`: enum `deal_stage`; lentelės `companies, contacts, deals, notes, tasks, activities` pagal dizaino 6.1; `user_id ... default auth.uid() references auth.users on delete cascade`; FK pagal FR-4a; indeksai `user_id` + visiems FK; `public.set_updated_at()` trigeris
+  - [ ] 2.3 Rollback `supabase/rollbacks/<ts>_crm_schema_down.sql` (drop lentelių atvirkštine tvarka, enum, funkcijos) — Supabase CLI jo automatiškai neleidžia, tai dokumentuotas DOWN
+  - [ ] 2.4 Migracija `supabase/migrations/<ts>_crm_rls.sql`: `enable row level security` 6 lentelėms; 4 politikos `to authenticated` su `(select auth.uid()) = user_id` (5 lentelės); `activities` — tik `select`; FR-5a `exists` patikros 5 ryšiams × insert/update; `revoke all ... from anon` + rollback `supabase/rollbacks/<ts>_crm_rls_down.sql`
+  - [ ] 2.5 Testai: `supabase/tests/02_rls_foreign_keys.test.sql` — 10 atvejų (svetimas `company_id`/`contact_id` insert ir update atmetami); `supabase/tests/03_rls_anon.test.sql` — anon negauna nieko
+  - [ ] 2.6 👤 `npx supabase db reset`; tada `npm run test:rls` (visi žali) ir `npm run db:types`
+  - [ ] 2.7 Etapo pabaiga: `AGENTS.md` (lentelės, RLS principas, kur testai) → `/po-wiki-update` → `mempalace mine .` → paaiškinimas vartotojui
+
+- [ ] **3 Autentifikacija, `proxy.ts`, aplikacijos išdėstymas (A3: FR-3, FR-3a, FR-3b, FR-12)** [DEPENDS: 2] [BLOCKS: 4, 5, 6]
+  - **Orchestration**:
+    - _MCP_:
+      - context7 (`query-docs` — Next.js 16 `proxy.ts`, `@supabase/ssr` `getClaims()`, `setAll` su cache antraštėmis)
+      - playwright (`browser_navigate`, `browser_snapshot` — prisijungimo srauto patikra)
+    - _Agents_:
+      - `security-guard` (auth patikra kiekvienoje Server Action, nukreipimai)
+      - `language-guard` (POST — klaidų tekstai lietuviškai)
+    - _Guards_:
+      - `risk-assessor` (PRE — autentifikacija)
+      - `security-guard` (POST)
+      - `file-size-guard` (POST)
+    - _Skills_:
+      - `ponas-obuolys:test-driven-development`
+    - _Verify_:
+      - `npx vitest run` — validacijos ir klaidų žinučių testai
+      - playwright — registracija → `/deals`; neprisijungęs `/contacts` → `/login`; atsijungimas
+      - `npm run build`, `npm run lint`
+      - → paaiškinimas vartotojui (G-5)
+  - [ ] 3.1 `lib/supabase/server.ts`: `createClient()` su `next/headers` `cookies()` `getAll/setAll` (setAll `try/catch` Server Component'ams) [BLOCKS: 3.3]
+  - [ ] 3.2 `lib/supabase/proxy.ts`: `updateSession(request)` — `createServerClient`, iškart `await supabase.auth.getClaims()`, `setAll(cookies, headers)` perkelia slapukus ir cache antraštes į atsakymą; nukreipimai pagal FR-3a
+  - [ ] 3.3 `proxy.ts` (šaknyje): kviečia `updateSession`; `matcher` praleidžia `_next/static`, `_next/image`, `favicon.ico`, paveikslėlius
+  - [ ] 3.4 `lib/auth/require-user.ts`: `requireUser()` — `getClaims()`, be vartotojo meta klaidą; naudoja kiekviena Server Action (FR-3b)
+  - [ ] 3.5 `lib/validation/auth.ts` (zod: el. paštas, slaptažodis ≥ 6) ir `lib/auth/errors.ts` (Supabase klaidos → LT tekstai: neteisingi duomenys, užimtas el. paštas, per trumpas slaptažodis)
+  - [ ] 3.6 `app/(auth)/actions.ts`: `signIn`, `signUp`, `signOut` (`useActionState` formatu `{ error?: string }`); `app/(auth)/auth-form.tsx`; `app/(auth)/login/page.tsx`, `app/(auth)/signup/page.tsx`
+  - [ ] 3.7 `app/(app)/layout.tsx` + `components/app/sidebar.tsx` (Kontaktai, Įmonės, Sandoriai, Užduotys, Atsijungti) + `components/app/empty-state.tsx`
+  - [ ] 3.8 `app/page.tsx` (visas): `redirect("/deals")`; `app/layout.tsx` 16-20 eil.: `title: "Mini CRM"`, LT aprašymas; `<Toaster />` iš `components/ui/sonner.tsx`
+  - [ ] 3.9 Testai: `tests/lib/auth-validation.test.ts`, `tests/lib/auth-errors.test.ts`, `tests/lib/require-user.test.ts` (mock klientas); E2E `tests/e2e/auth.spec.ts` (registracija → `/deals`, neprisijungęs → `/login`, atsijungimas)
+  - [ ] 3.10 Etapo pabaiga: `AGENTS.md` (auth srautas, `proxy.ts`, `requireUser`) → `/po-wiki-update` → `mempalace mine .` → paaiškinimas vartotojui
+
+- [ ] **4 Įmonės ir kontaktai (B1: FR-7, FR-8, FR-11)** [DEPENDS: 3] [BLOCKS: 5, 6, 7]
+  - **Orchestration**:
+    - _MCP_:
+      - context7 (`query-docs` — Server Actions + `useActionState`, `revalidatePath`, zod 4)
+      - playwright (`browser_fill_form`, `browser_click` — CRUD ir paieška)
+    - _Agents_:
+      - `language-guard` (POST — UI tekstai)
+      - `test-coverage-guard` (POST — actions ir validacija ≥ 80 %)
+    - _Guards_:
+      - `file-size-guard` (POST)
+      - `security-guard` (POST — `getClaims()` kiekvienoje action)
+    - _Skills_:
+      - `ponas-obuolys:test-driven-development`
+    - _Verify_:
+      - `npx vitest run` — validacija (vardas privalomas, el. pašto formatas)
+      - playwright — sukurti įmonę → kontaktą jai → paieška `?q=` → redaguoti → trinti su patvirtinimu
+      - `npm run build`, `npm run lint`
+  - [ ] 4.1 `lib/validation/company.ts`, `lib/validation/contact.ts` (zod: `name`/`first_name` privalomi; el. paštas formatas, jei įvestas; tušti laukai → `null`) [BLOCKS: 4.3, 4.6]
+  - [ ] 4.2 `lib/search.ts`: `escapeLike(q)` (`%`, `_`, `\` ekranavimas `ilike` užklausai)
+  - [ ] 4.3 `app/(app)/companies/actions.ts`: `createCompany`, `updateCompany`, `deleteCompany` — `requireUser()`, validacija, `revalidatePath("/companies")` (+ `/companies/[id]`)
+  - [ ] 4.4 `app/(app)/companies/page.tsx` (sąrašas, paieška `?q=`, tuščia būsena) ir `app/(app)/companies/[id]/page.tsx` (duomenys, kontaktai, sandoriai; istorijos vieta — 7 užd.)
+  - [ ] 4.5 `components/companies/company-form.tsx` (dialogas kurti/redaguoti) ir `components/app/confirm-delete.tsx` (bendras trynimo patvirtinimas)
+  - [ ] 4.6 `app/(app)/contacts/actions.ts` (CRUD kaip 4.3), `app/(app)/contacts/page.tsx` (paieška pagal vardą, pavardę, el. paštą), `app/(app)/contacts/[id]/page.tsx` (įmonė, sandoriai; vietos užrašams/užduotims — 5 užd.)
+  - [ ] 4.7 `components/contacts/contact-form.tsx` (su įmonės `select`, `components/ui/select.tsx`)
+  - [ ] 4.8 Testai: `tests/lib/validation-company-contact.test.ts`, `tests/lib/search.test.ts`, `tests/app/companies-actions.test.ts` ir `tests/app/contacts-actions.test.ts` (be vartotojo → klaida; bloga įvestis → klaida be DB kvietimo; sėkmė → `revalidatePath`); E2E `tests/e2e/companies-contacts.spec.ts`
+  - [ ] 4.9 Etapo pabaiga: `AGENTS.md` → `/po-wiki-update` → `mempalace mine .`
+
+- [ ] **5 Užrašai ir užduotys (B2: FR-10)** [DEPENDS: 4]
+  - **Orchestration**:
+    - _MCP_:
+      - playwright (`browser_click`, `browser_snapshot` — užrašai, užduotis atlikta, `/tasks` rikiavimas)
+    - _Agents_:
+      - `language-guard` (POST)
+      - `test-coverage-guard` (POST)
+    - _Guards_:
+      - `file-size-guard` (POST)
+    - _Skills_:
+      - `ponas-obuolys:test-driven-development`
+    - _Verify_:
+      - `npx vitest run` — rikiavimas pagal terminą (be termino gale), vėlavimo žymėjimas
+      - playwright — užrašas kontakte; užduotis su terminu; pažymėti atlikta; `/tasks` sąrašas
+      - `npm run build`, `npm run lint`
+  - [ ] 5.1 `lib/validation/note-task.ts` (užrašo tekstas privalomas; užduoties pavadinimas privalomas, `due_date` neprivaloma data) [BLOCKS: 5.3]
+  - [ ] 5.2 `lib/tasks.ts`: `isOverdue(task, today)`, `sortTasks(tasks)` (pagal terminą, be termino — gale)
+  - [ ] 5.3 `app/(app)/contacts/[id]/actions.ts`: užrašų ir užduočių CRUD, `toggleTaskDone` — `requireUser()`, `revalidatePath`
+  - [ ] 5.4 `components/contacts/notes-section.tsx`, `components/contacts/tasks-section.tsx`; įjungti į `app/(app)/contacts/[id]/page.tsx`
+  - [ ] 5.5 `app/(app)/tasks/page.tsx`: neatliktos užduotys (`order due_date nulls last`), vėluojančios pažymėtos, nuoroda į kontaktą
+  - [ ] 5.6 Testai: `tests/lib/tasks.test.ts`, `tests/lib/validation-note-task.test.ts`, `tests/app/contact-notes-tasks-actions.test.ts`; E2E `tests/e2e/notes-tasks.spec.ts`
+  - [ ] 5.7 Etapo pabaiga: `AGENTS.md` → `/po-wiki-update` → `mempalace mine .`
+
+- [ ] **6 Sandorių kanban lenta (B3: FR-9, FR-6a, FR-11)** [DEPENDS: 4] [BLOCKS: 7]
+  - **Orchestration**:
+    - _MCP_:
+      - context7 (`query-docs` — vilkimo biblioteka ir React 19.2 suderinamumas, `useOptimistic`)
+      - playwright (`browser_drag`, `browser_snapshot` — vilkimas ir grąžinimas nepavykus)
+    - _Agents_:
+      - `file-splitter` (PRE — kanban komponento skaidymo planas, ≤ 250 eil.)
+      - `language-guard` (POST — etapų pavadinimai, `€2 400` formatas)
+      - `test-quality-guardian` (POST)
+    - _Guards_:
+      - `dependency-guardian` (PRE — vilkimo biblioteka)
+      - `db-migration-guard` (PRE + POST — FR-6a `BEFORE` trigeris)
+      - `file-size-guard` (POST)
+    - _Skills_:
+      - `ponas-obuolys:test-driven-development`
+    - _Verify_:
+      - 👤 `npx supabase db reset` - nauja migracija pritaikoma
+      - `npm run test:rls` — FR-6a: įmonė užpildoma iš kontakto
+      - `npx vitest run` — sumos formatas `lt-LT`, suma ≥ 0, optimistinis grąžinimas
+      - playwright — vilkti į „Derybos“ → išlieka po perkrovimo; filtras `?company=`
+      - → paaiškinimas vartotojui (G-5)
+  - [ ] 6.1 Įdiegti `@dnd-kit/react`, `@dnd-kit/helpers` (Context7 2026-12-12: `DragDropProvider` + `move()` tarp stulpelių); patikrinti React 19.2 peer priklausomybę [BLOCKS: 6.6]
+  - [ ] 6.2 Migracija `supabase/migrations/<ts>_deal_company_from_contact.sql`: `BEFORE INSERT/UPDATE` trigeris ant `deals` (FR-6a) + `supabase/rollbacks/<ts>_deal_company_from_contact_down.sql`; testas `supabase/tests/04_deal_company_fill.test.sql`
+  - [ ] 6.2a 👤 `npx supabase db reset`; tada `npm run test:rls` (FR-6a testas žalias) ir `npm run db:types`
+  - [ ] 6.3 `lib/format.ts` (`formatEuro` → `€2 400`, `lt-LT`) ir `lib/deals.ts` (`STAGES` su LT pavadinimais, `nextPosition`)
+  - [ ] 6.4 `lib/validation/deal.ts` (pavadinimas privalomas, suma ≥ 0, ne daugiau 2 skaitmenų po kablelio, `stage` iš enum)
+  - [ ] 6.5 `app/(app)/deals/actions.ts`: `createDeal`, `updateDeal`, `deleteDeal`, `moveDeal(id, stage, position)` — `requireUser()`, `revalidatePath("/deals")`
+  - [ ] 6.6 `app/(app)/deals/page.tsx`: sandoriai + filtras `?company=`, įmonių sąrašas filtrui
+  - [ ] 6.7 `components/deals/kanban-board.tsx` (kliento; `DragDropProvider`, `useOptimistic`, nepavykus — grąžina ir `toast.error`), `kanban-column.tsx`, `deal-card.tsx`, `deal-form.tsx` — kiekvienas ≤ 250 eil. (`file-splitter` planas PRE)
+  - [ ] 6.8 Testai: `tests/lib/format.test.ts`, `tests/lib/deals.test.ts`, `tests/lib/validation-deal.test.ts`, `tests/components/kanban-board.test.tsx` (nepavykęs `moveDeal` → kortelė grįžta, rodomas pranešimas); E2E `tests/e2e/deals.spec.ts`
+  - [ ] 6.9 Etapo pabaiga: `AGENTS.md`, `docs/DECISIONS.md` (vilkimo bibliotekos pasirinkimas) → `/po-wiki-update` → `mempalace mine .` → paaiškinimas vartotojui
+
+- [ ] **7 Veiklos istorija — trigeriai (B4: FR-6)** [DEPENDS: 2, 4, 5, 6] — **HIGH**
+  - **Orchestration**:
+    - _MCP_:
+      - context7 (`query-docs` — Postgres `security definer` + `search_path = ''`, `IS DISTINCT FROM`)
+    - _Agents_:
+      - `security-guard` (definer funkcijos, `user_id` iš `NEW/OLD`, B nemato A istorijos)
+      - `test-quality-guardian` (3 privalomos FR-6 taisyklės turi testus)
+    - _Guards_:
+      - `db-migration-guard` (PRE + POST)
+      - `risk-assessor` (PRE)
+    - _Skills_:
+      - `ponas-obuolys:test-driven-development`
+    - _Verify_:
+      - 👤 `npx supabase db reset`
+      - `npm run test:rls` — created/updated/deleted/stage_changed; trynimo įrašas nerodo į trinamą eilutę;
+        `set null` kaskada nerašo triukšmo; izoliacija tarp vartotojų
+      - playwright — istorija matoma kontakto ir įmonės puslapiuose
+  - [ ] 7.1 Testai pirma: `supabase/tests/05_activities.test.sql` — created/updated/deleted/stage_changed; trynimo įrašas nerodo į trinamą eilutę; `set null` kaskada nerašo įrašo; nereikšmingas update nerašo; B nemato A įrašų; vartotojas negali įrašyti į `activities` [BLOCKS: 7.2]
+  - [ ] 7.2 Migracija `supabase/migrations/<ts>_activities_triggers.sql`: `public.log_activity()` — `security definer`, `set search_path = ''`, pilnai kvalifikuoti vardai, `user_id` iš `NEW/OLD`, LT `summary`; `AFTER INSERT/UPDATE/DELETE` trigeriai 5 lentelėms + `supabase/rollbacks/<ts>_activities_triggers_down.sql`
+  - [ ] 7.3 👤 `npx supabase db reset`; `npm run test:rls`; `npm run db:types`
+  - [ ] 7.4 `lib/activity.ts` (veiksmo pavadinimai ir datos formatas LT) + `components/activity/activity-list.tsx`; įjungti į `contacts/[id]` ir `companies/[id]` puslapius
+  - [ ] 7.5 Testai: `tests/lib/activity.test.ts`; E2E papildyti `tests/e2e/deals.spec.ts` (etapo keitimas matomas istorijoje)
+  - [ ] 7.6 Etapo pabaiga: `AGENTS.md` → `/po-wiki-update` → `mempalace mine .`
+
+- [ ] **8 Galutinė patikra, E2E, ataskaita (C)** [DEPENDS: 1-7]
+  - **Orchestration**:
+    - _MCP_:
+      - playwright (pilnas E2E scenarijus + antras vartotojas)
+    - _Agents_:
+      - `completion-auditor` (ar visi FR tikrai įgyvendinti, ne simuliuoti)
+      - `pre-deploy` (lint, build, testai, failų dydžiai)
+      - `language-guard` (visos UI vienas peržiūros ratas)
+    - _Guards_:
+      - `test-coverage-guard` (POST — ≥ 80 %, E2E kritiniam srautui)
+      - `security-guard` (POST)
+    - _Skills_:
+      - `ponas-obuolys:po-report` (ataskaita paprasta kalba)
+      - `ponas-obuolys:po-wiki-update`
+    - _Verify_:
+      - `npm run build`, `npm run lint`, `npx vitest run`, `npm run test:e2e`, `npm run test:rls` (G-4)
+      - playwright — registracija → įmonė → kontaktas → sandoris → „Derybos“ → istorija; antras vartotojas mato tuščią
+  - [ ] 8.1 `tests/e2e/full-flow.spec.ts`: registracija → įmonė → kontaktas → sandoris → „Derybos“ → istorija; antras vartotojas mato tuščius sąrašus
+  - [ ] 8.2 CI (`.github/workflows/ci.yml` 77-84 eil.): E2E reikia Supabase — **sprendimas vartotojui** (rekomendacija: `supabase/setup-cli` + `supabase start` CI'e; alternatyva — E2E tik lokaliai)
+  - [ ] 8.3 👤 `npx supabase db reset`; tada `npm run build`, `npm run lint`, `npx tsc --noEmit`, `npx vitest run --coverage`, `npm run test:e2e`, `npm run test:rls`
+  - [ ] 8.4 `completion-auditor`, `pre-deploy`, `/po-lang-review` (visa UI)
+  - [ ] 8.5 `AGENTS.md`, `docs/DECISIONS.md` → `/po-wiki-update` → `mempalace mine .`
+  - [ ] 8.6 `/po-report` — ataskaita vartotojui paprasta kalba su ekrano nuotraukomis
+
+## Execution Strategy
+
+```
+SEQUENTIAL GROUP 1 (pamatas):
++-- Task 1: Supabase lokaliai [MCP: context7] [Guard: dependency-guardian, security-guard]
++-- Task 2: Schema + RLS (HIGH) [Guard: db-migration-guard, risk-assessor, security-guard]
++-- Task 3: Auth + proxy + layout [MCP: context7, playwright] [Guard: risk-assessor]
+
+SEQUENTIAL GROUP 2 (funkcijos, po 3):
++-- Task 4: Įmonės ir kontaktai [MCP: playwright]
++-- Task 5: Užrašai ir užduotys [DEPENDS: 4]   } galima lygiagrečiai
++-- Task 6: Sandorių lenta [DEPENDS: 4]        } (skirtingi failai)
+
+SEQUENTIAL GROUP 3 (istorija, HIGH):
++-- Task 7: Veiklos istorijos trigeriai [Guard: db-migration-guard, risk-assessor]
+
+FINAL VERIFICATION:
++-- Task 8: E2E + ataskaita [Agent: completion-auditor, pre-deploy] [Guard: test-coverage-guard, language-guard]
+```
+
+## Relevant Files
+
+- `package.json` — `test:rls` (dabar `psql`), `db:reset`, `db:types` (dabar rodo į neegzistuojantį `packages/`)
+- `app/layout.tsx` — `metadata.title` dar „Advanced Vibe Coding Starter“
+- `app/page.tsx` — starterio pradinis puslapis (keisti nukreipimu)
+- `app/globals.css` — `@theme` su `brand-*` spalvomis
+- `components/ui/*` — base-ui pagrindu (button, card, dialog, input, label, select, badge, sonner, dropdown-menu, separator)
+- `vitest.config.ts` — testai tik `tests/**`; `tests/rls/**` ir `tests/e2e/**` išskirti
+- `playwright.config.ts` — projektai chromium + webkit (WSL ir CI įdiegtas tik chromium)
+- `.gitignore` — `.env*` taisyklės
+- `.github/workflows/ci.yml` — CI: lint, `tsc`, `test:run`, build, E2E (tik chromium, be Supabase)
+- `CONTRIBUTING.md` 83 eil., `.github/pull_request_template.md` 26 eil. — mini `npm run test:rls` (pavadinimas lieka)
+- `.po-config.json` — `types_regen_cmd: npm run db:types` (veiks ir po 1.3)
+- `supabase/` (naujas) — `config.toml`, `migrations/`, `rollbacks/`, `tests/`
+- `lib/supabase/`, `lib/auth/`, `lib/validation/`, `proxy.ts` (nauji)
+
+### Notes
+
+- `npx vitest run` — unit testai; `npm run test:rls` — RLS; `npm run test:e2e` — E2E
+- Padengimas ≥ 80 % paveiktiems failams
+
+## Risk Assessment
+
+### Risk per Task
+
+| Task                     | Risk                | Impact                | What Could Break                                                             | Mitigation                                                                                                                |
+| ------------------------ | ------------------- | --------------------- | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| 1.3                      | LOW                 | Komandos              | Kas nors naudoja seną `test:rls`/`db:types`                                  | Patikrinta: naudotojai — `.po-config.json` (pavadinimas tas pats), `CONTRIBUTING.md`, PR šablonas; seno `tests/rls/` nėra |
+| 1.8                      | LOW                 | E2E                   | Išėmus webkit, prarandama Safari patikra                                     | Webkit neįdiegtas nei WSL, nei CI — dabar tie testai tik krenta                                                           |
+| 1.6, 2.6, 6.2a, 7.3, 8.3 | MED                 | Darbo eiga            | Claude negali leisti `db reset` / skaityti `.env.local`                      | 👤 vartotojo žingsniai pažymėti; Claude sustoja ir paprašo                                                                |
+| 2                        | HIGH                | Duomenų izoliacija    | Pamiršta politika, FK aplenkia RLS                                           | Testai pirma (2.1, 2.5); `security-guard`, `db-migration-guard`                                                           |
+| 3                        | MED → **HIGH CI'e** | Auth / CI             | Po 3 užd. CI E2E kris (CI neturi Supabase); sesija neatsinaujina             | CI sprendimas (8.2) priimti **prieš push'inant 3 užd.**; `getClaims()` iškart `updateSession` pradžioje; E2E              |
+| 3.8                      | LOW                 | Pradinis puslapis     | `app/page.tsx` turinys dingsta                                               | Starterio tekstas nebereikalingas (PRD 6 sk.)                                                                             |
+| 6.7                      | MED                 | UI                    | Optimistinė būsena neatsistato                                               | Komponento testas su nepavykusiu `moveDeal`                                                                               |
+| 7                        | HIGH                | Istorija / izoliacija | `security definer` be `search_path`, klaidingas `user_id`, kaskadų triukšmas | Testai pirma (7.1) visoms 3 FR-6 taisyklėms + izoliacijai                                                                 |
+
+### Assumptions Verified
+
+- [x] Seno `test:rls`/`db:types`/`tests/rls` naudotojai žinomi (VERIFIED: grep 2026-12-12)
+- [x] Lokaliai įdiegtas Playwright chromium; CI diegia tik chromium (VERIFIED)
+- [x] Docker pasiekiamas iš WSL (VERIFIED 2026-12-12)
+- [x] `npx supabase start/status/test db` Claude leidžiama; draudžiama tik `db reset` ir `db push --db-url` (VERIFIED: leidimų taisyklės)
+- [x] `@supabase/ssr` reikalauja `getAll` + `setAll`, `getClaims()` kviesti anksti (VERIFIED: Context7)
+- [x] `@dnd-kit/react` turi `DragDropProvider` + `@dnd-kit/helpers` `move()` stulpeliams (VERIFIED: Context7)
+- [ ] `getClaims()` veikia su lokaliais JWT raktais (NOT VERIFIED — 3 užd. realiu paleidimu)
+- [ ] pgTAP testai gali kurti `auth.users` įrašus transakcijoje (NOT VERIFIED — 2.1)
+- [ ] `@dnd-kit/react` peer priklausomybė leidžia React 19.2 (NOT VERIFIED — 6.1)
+- [ ] `components/ui/dialog.tsx`, `select.tsx` (base-ui) props tinka formoms (NOT VERIFIED — perskaityti prieš 4.5)
+- [ ] CI `npm run build` praeina be `.env.local` (NOT VERIFIED — 3 užd.)
+
+### Safe Execution Order
+
+1 (LOW) → 2 (HIGH, izoliuota, testai pirma) → 3 (MED) → 4 (LOW) → 5 ir 6 (LOW/MED, lygiagrečiai galima) → 7 (HIGH) → 8.
+Tvarka sutampa su PRD „Safe Execution Order“: rizikingos DB dalys daromos tada, kai jas galima izoliuotai išbandyti.
+
+## Open Questions
+
+- **CI ir Supabase (8.2):** ar E2E testai GitHub'e turi paleisti Supabase, ar E2E lieka tik lokaliai? Reikia nuspręsti prieš push'inant 3 užduotį.
