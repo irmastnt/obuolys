@@ -68,7 +68,7 @@ export function columnDeals(deals: BoardDeal[], stage: DealStage): BoardDeal[] {
   return deals.filter((d) => d.stage === stage).sort((a, b) => a.position - b.position);
 }
 
-// Sum in whole cents, so 0.1 + 0.2 shows as €0,30 and not €0,30000000000000004.
+// Sum in whole cents, so 0.1 + 0.2 shows as 0,30 € and not 0,30000000000000004 €.
 export function columnTotal(deals: BoardDeal[]): number {
   const cents = deals.reduce((sum, d) => sum + Math.round((d.amount ?? 0) * 100), 0);
   return cents / 100;

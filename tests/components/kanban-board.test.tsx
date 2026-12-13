@@ -92,11 +92,14 @@ describe("KanbanBoard", () => {
     }
     const naujas = column("Naujas");
     expect(naujas.getByRole("heading")).toHaveTextContent("Naujas (2)");
-    expect(naujas.getByText("€2 550,50")).toBeInTheDocument();
-    expect(naujas.getByText("€2 400")).toBeInTheDocument();
+    expect(naujas.getByText("2 550,50 €")).toBeInTheDocument();
+    expect(naujas.getByText("2 400 €")).toBeInTheDocument();
     expect(naujas.getByText("Jonas Jonaitis · UAB Obuolys")).toBeInTheDocument();
     expect(column("Laimėtas").getByText("Sandorių nėra")).toBeInTheDocument();
-    expect(column("Laimėtas").getByText("€0")).toBeInTheDocument();
+    expect(column("Laimėtas").getByText("0 €")).toBeInTheDocument();
+    // A deal without an amount counts as 0 and shows no amount on its card.
+    expect(column("Derybos").getByRole("heading")).toHaveTextContent("Derybos (1)");
+    expect(column("Derybos").getAllByText(/€$/).map((el) => el.textContent)).toEqual(["0 €"]);
   });
 
   it("moves the card at once and keeps it there when moveDeal succeeds", async () => {

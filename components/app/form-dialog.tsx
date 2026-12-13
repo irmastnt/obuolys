@@ -20,6 +20,8 @@ type FormDialogProps = {
   title: string;
   triggerLabel: string;
   triggerVariant?: "default" | "outline";
+  // Accessible name when the visible label repeats on the page (e.g. many "Redaguoti" buttons).
+  triggerAriaLabel?: string;
   successMessage: string;
   action: FormAction;
   // Form fields (inputs with `name`); defaults come from their defaultValue.
@@ -32,7 +34,7 @@ export function FormDialog({ triggerVariant = "default", ...props }: FormDialogP
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger render={<Button variant={triggerVariant} />}>
+      <DialogTrigger render={<Button variant={triggerVariant} aria-label={props.triggerAriaLabel} />}>
         {props.triggerLabel}
       </DialogTrigger>
       <DialogContent showCloseButton={false}>

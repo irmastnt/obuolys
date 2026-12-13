@@ -37,6 +37,7 @@ export function DealForm({ deal, options, defaultCompanyId = null }: DealFormPro
       title={editing ? "Redaguoti sandorį" : "Naujas sandoris"}
       triggerLabel={editing ? "Redaguoti" : "Naujas sandoris"}
       triggerVariant={editing ? "outline" : "default"}
+      triggerAriaLabel={deal ? `Redaguoti sandorį „${deal.title}“` : undefined}
       successMessage={editing ? "Sandoris atnaujintas." : "Sandoris sukurtas."}
       action={deal ? updateDeal.bind(null, deal.id) : createDeal}
     >
@@ -67,7 +68,7 @@ export function DealForm({ deal, options, defaultCompanyId = null }: DealFormPro
         defaultValue={deal ? deal.companyId : defaultCompanyId}
       />
       <p className="text-muted-foreground text-xs">
-        Pasirinkite kontaktą, įmonę arba abu. Jei nurodysite tik kontaktą, įmonė bus paimta iš jo.
+        Pasirinkite kontaktą, įmonę arba abu. Jei nurodysite tik kontaktą, įmonė bus nustatyta pagal kontakto duomenis.
       </p>
       {deal && (
         <ConfirmDelete

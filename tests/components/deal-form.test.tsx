@@ -93,7 +93,7 @@ describe("DealForm (edit)", () => {
   it("fills the fields from the deal and saves through updateDeal with its id", async () => {
     actions.updateDeal.mockResolvedValue({ ok: true });
     render(<DealForm deal={deal} options={options} />);
-    fireEvent.click(screen.getByRole("button", { name: "Redaguoti" }));
+    fireEvent.click(screen.getByRole("button", { name: "Redaguoti sandorį „Svetainė“" }));
     await screen.findByRole("dialog", { name: "Redaguoti sandorį" });
     expect(screen.getByLabelText("Pavadinimas")).toHaveValue("Svetainė");
     expect(screen.getByLabelText("Suma, €")).toHaveValue("2400,5");
@@ -109,7 +109,7 @@ describe("DealForm (edit)", () => {
   it("deletes the deal only after confirmation", async () => {
     actions.deleteDeal.mockResolvedValue({ ok: true });
     render(<DealForm deal={deal} options={options} />);
-    fireEvent.click(screen.getByRole("button", { name: "Redaguoti" }));
+    fireEvent.click(screen.getByRole("button", { name: "Redaguoti sandorį „Svetainė“" }));
     await screen.findByRole("dialog");
     fireEvent.click(screen.getByRole("button", { name: "Ištrinti sandorį" }));
 
