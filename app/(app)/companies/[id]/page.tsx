@@ -13,12 +13,9 @@ export const metadata: Metadata = { title: "Įmonė | Mini CRM" };
 
 type CompanyPageProps = { params: Promise<{ id: string }> };
 
-// The layout checks the user; RLS hides other users' companies, so a foreign id is "not found".
-export default async function CompanyPage({ params }: CompanyPageProps) {
-  const { id } = await params;
+async function loadCompany(id: string) {
   const supabase = await createClient();
-
-  const [companyResult, contactsResult, dealsResult, activitiesResult] = await Promise.all([
+  return Promise.all([
     supabase.from("companies").select("id, name, website, notes").eq("id", id).maybeSingle(),
     supabase
       .from("contacts")
@@ -36,6 +33,12 @@ export default async function CompanyPage({ params }: CompanyPageProps) {
       .eq("company_id", id)
       .order("created_at", { ascending: false }),
   ]);
+}
+
+// The layout checks the user; RLS hides other users' companies, so a foreign id is "not found".
+export default async function CompanyPage({ params }: CompanyPageProps) {
+  const { id } = await params;
+  const [companyResult, contactsResult, dealsResult, activitiesResult] = await loadCompany(id);
   // An invalid id (not a UUID) comes back as an error: treat it as not found too.
   const company = companyResult.data;
   if (companyResult.error || !company) notFound();

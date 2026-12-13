@@ -16,43 +16,69 @@ export const metadata: Metadata = { title: "Kontaktas | Mini CRM" };
 
 type ContactPageProps = { params: Promise<{ id: string }> };
 
+async function loadContact(id: string) {
+  const supabase = await createClient();
+  return Promise.all([
+    supabase
+      .from("contacts")
+      .select("id, first_name, last_name, email, phone, company_id, companies(id, name)")
+      .eq("id", id)
+      .maybeSingle(),
+    supabase
+      .from("deals")
+      .select("id, title, amount, stage")
+      .eq("contact_id", id)
+      .order("created_at"),
+    supabase.from("companies").select("id, name").order("name"),
+    supabase
+      .from("notes")
+      .select("id, body, created_at")
+      .eq("contact_id", id)
+      .order("created_at", { ascending: false }),
+    // Open tasks first, each group by due date (no date last).
+    supabase
+      .from("tasks")
+      .select("id, title, due_date, done")
+      .eq("contact_id", id)
+      .order("done")
+      .order("due_date", { nullsFirst: false })
+      .order("created_at"),
+    supabase
+      .from("activities")
+      .select("id, action, summary, created_at")
+      .eq("contact_id", id)
+      .order("created_at", { ascending: false }),
+  ]);
+}
+
+type Contact = NonNullable<Awaited<ReturnType<typeof loadContact>>[0]["data"]>;
+
+function ContactDetails({ contact }: { contact: Contact }) {
+  return (
+    <dl className="grid max-w-md grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm">
+      <dt className="text-muted-foreground">El. paštas</dt>
+      <dd>{contact.email ?? "Nenurodyta"}</dd>
+      <dt className="text-muted-foreground">Telefonas</dt>
+      <dd>{contact.phone ?? "Nenurodyta"}</dd>
+      <dt className="text-muted-foreground">Įmonė</dt>
+      <dd>
+        {contact.companies ? (
+          <Link href={`/companies/${contact.companies.id}`} className="hover:underline">
+            {contact.companies.name}
+          </Link>
+        ) : (
+          "Be įmonės"
+        )}
+      </dd>
+    </dl>
+  );
+}
+
 // The layout checks the user; RLS hides other users' contacts, so a foreign id is "not found".
 export default async function ContactPage({ params }: ContactPageProps) {
   const { id } = await params;
-  const supabase = await createClient();
-
   const [contactResult, dealsResult, companiesResult, notesResult, tasksResult, activitiesResult] =
-    await Promise.all([
-      supabase
-        .from("contacts")
-        .select("id, first_name, last_name, email, phone, company_id, companies(id, name)")
-        .eq("id", id)
-        .maybeSingle(),
-      supabase
-        .from("deals")
-        .select("id, title, amount, stage")
-        .eq("contact_id", id)
-        .order("created_at"),
-      supabase.from("companies").select("id, name").order("name"),
-      supabase
-        .from("notes")
-        .select("id, body, created_at")
-        .eq("contact_id", id)
-        .order("created_at", { ascending: false }),
-      // Open tasks first, each group by due date (no date last).
-      supabase
-        .from("tasks")
-        .select("id, title, due_date, done")
-        .eq("contact_id", id)
-        .order("done")
-        .order("due_date", { nullsFirst: false })
-        .order("created_at"),
-      supabase
-        .from("activities")
-        .select("id, action, summary, created_at")
-        .eq("contact_id", id)
-        .order("created_at", { ascending: false }),
-    ]);
+    await loadContact(id);
   // An invalid id (not a UUID) comes back as an error: treat it as not found too.
   const contact = contactResult.data;
   if (contactResult.error || !contact) notFound();
@@ -78,22 +104,7 @@ export default async function ContactPage({ params }: ContactPageProps) {
         </div>
       </div>
 
-      <dl className="grid max-w-md grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm">
-        <dt className="text-muted-foreground">El. paštas</dt>
-        <dd>{contact.email ?? "Nenurodyta"}</dd>
-        <dt className="text-muted-foreground">Telefonas</dt>
-        <dd>{contact.phone ?? "Nenurodyta"}</dd>
-        <dt className="text-muted-foreground">Įmonė</dt>
-        <dd>
-          {contact.companies ? (
-            <Link href={`/companies/${contact.companies.id}`} className="hover:underline">
-              {contact.companies.name}
-            </Link>
-          ) : (
-            "Be įmonės"
-          )}
-        </dd>
-      </dl>
+      <ContactDetails contact={contact} />
 
       <section className="flex flex-col gap-3">
         <h2 className="text-lg font-semibold">Sandoriai</h2>
