@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { deleteContact } from "@/app/(app)/contacts/actions";
+import { ActivityList } from "@/components/activity/activity-list";
 import { ConfirmDelete } from "@/components/app/confirm-delete";
 import { DealList } from "@/components/app/deal-list";
 import { ContactForm } from "@/components/contacts/contact-form";
@@ -20,8 +21,8 @@ export default async function ContactPage({ params }: ContactPageProps) {
   const { id } = await params;
   const supabase = await createClient();
 
-  const [contactResult, dealsResult, companiesResult, notesResult, tasksResult] = await Promise.all(
-    [
+  const [contactResult, dealsResult, companiesResult, notesResult, tasksResult, activitiesResult] =
+    await Promise.all([
       supabase
         .from("contacts")
         .select("id, first_name, last_name, email, phone, company_id, companies(id, name)")
@@ -46,8 +47,12 @@ export default async function ContactPage({ params }: ContactPageProps) {
         .order("done")
         .order("due_date", { nullsFirst: false })
         .order("created_at"),
-    ],
-  );
+      supabase
+        .from("activities")
+        .select("id, action, summary, created_at")
+        .eq("contact_id", id)
+        .order("created_at", { ascending: false }),
+    ]);
   // An invalid id (not a UUID) comes back as an error: treat it as not found too.
   const contact = contactResult.data;
   if (contactResult.error || !contact) notFound();
@@ -101,7 +106,7 @@ export default async function ContactPage({ params }: ContactPageProps) {
         today={todayInVilnius()}
       />
       <NotesSection contactId={contact.id} notes={notesResult.data ?? []} />
-      {/* Task 7: activity history (veiklos istorija) for this contact goes here. */}
+      <ActivityList activities={activitiesResult.data ?? []} />
     </div>
   );
 }

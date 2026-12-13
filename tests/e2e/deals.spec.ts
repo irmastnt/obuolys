@@ -63,7 +63,7 @@ async function dragTo(page: Page, source: Locator, target: Locator) {
   await page.mouse.up();
 }
 
-test("sandoris: kūrimas su kontaktu, vilkimas, filtras, redagavimas, trynimas", async ({
+test("sandoris: kūrimas su kontaktu, vilkimas, filtras, redagavimas, trynimas, istorija", async ({
   page,
 }) => {
   test.setTimeout(240_000);
@@ -135,4 +135,25 @@ test("sandoris: kūrimas su kontaktu, vilkimas, filtras, redagavimas, trynimas",
   await expect(page.getByText("Sandoris ištrintas.")).toBeVisible();
   await expect(renamed).toBeHidden();
   await expect(card(page, "Svetainė")).toBeVisible();
+
+  // 7. History (FR-6, DB triggers): the drag is a stage change on the contact and company pages,
+  // and the deleted deal is still listed on its company's page.
+  const history = page.getByRole("region", { name: "Veiklos istorija" });
+  await page.goto("/contacts");
+  await page.getByRole("link", { name: "Jonas" }).click();
+  await expect(page.getByRole("heading", { name: "Jonas", level: 1 })).toBeVisible(NAVIGATION);
+  const stageEntry = history.getByRole("listitem").filter({ hasText: "Pakeistas etapas" });
+  await expect(stageEntry).toContainText("Sandoris „Svetainė“: Naujas → Derybos");
+  await expect(
+    history.getByRole("listitem").filter({ hasText: "Kontaktas „Jonas“" }),
+  ).toContainText("Sukurta");
+
+  await page.goto("/companies");
+  await page.getByRole("link", { name: "UAB Kriaušė" }).click();
+  await expect(page.getByRole("heading", { name: "UAB Kriaušė", level: 1 })).toBeVisible(
+    NAVIGATION,
+  );
+  await expect(history.getByRole("listitem").filter({ hasText: "Ištrinta" })).toContainText(
+    "Sandoris „Logotipas ir vizitinės“",
+  );
 });

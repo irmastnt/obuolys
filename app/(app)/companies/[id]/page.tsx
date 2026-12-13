@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { deleteCompany } from "@/app/(app)/companies/actions";
+import { ActivityList } from "@/components/activity/activity-list";
 import { ConfirmDelete } from "@/components/app/confirm-delete";
 import { DealList } from "@/components/app/deal-list";
 import { CompanyForm } from "@/components/companies/company-form";
@@ -17,7 +18,7 @@ export default async function CompanyPage({ params }: CompanyPageProps) {
   const { id } = await params;
   const supabase = await createClient();
 
-  const [companyResult, contactsResult, dealsResult] = await Promise.all([
+  const [companyResult, contactsResult, dealsResult, activitiesResult] = await Promise.all([
     supabase.from("companies").select("id, name, website, notes").eq("id", id).maybeSingle(),
     supabase
       .from("contacts")
@@ -29,6 +30,11 @@ export default async function CompanyPage({ params }: CompanyPageProps) {
       .select("id, title, amount, stage")
       .eq("company_id", id)
       .order("created_at"),
+    supabase
+      .from("activities")
+      .select("id, action, summary, created_at")
+      .eq("company_id", id)
+      .order("created_at", { ascending: false }),
   ]);
   // An invalid id (not a UUID) comes back as an error: treat it as not found too.
   const company = companyResult.data;
@@ -71,7 +77,7 @@ export default async function CompanyPage({ params }: CompanyPageProps) {
         <DealList deals={dealsResult.data ?? []} />
       </section>
 
-      {/* Task 7: activity history (veiklos istorija) for this company goes here. */}
+      <ActivityList activities={activitiesResult.data ?? []} />
     </div>
   );
 }

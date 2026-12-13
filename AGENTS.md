@@ -108,6 +108,10 @@ Kiekviena užduotis — verifikuojamas tikslas:
 - „Šiandien“ skaičiuojama Lietuvos laiku: `lib/tasks.ts` `todayInVilnius()` (ne serverio UTC data).
 - Sandorių lenta: `components/deals/kanban-board.tsx` (`@dnd-kit/react`, `useOptimistic`), grynoji logika
   `board-state.ts`; sumos tik per `lib/format.ts` `formatEuro()` („2 400 €“).
+- Veiklos istorija (FR-6): rašo tik DB trigeriai `public.log_activity()` (`security definer`, migracija
+  `supabase/migrations/20261213183150_activities_triggers.sql`); programa `activities` tik skaito
+  (`components/activity/activity-list.tsx`). Kaskados atpažįstamos pagal dingusį „tėvą“, ne `pg_trigger_depth()`.
+  Etapų LT pavadinimai SQL `deal_stage_label()` kartoja `lib/deals.ts` `STAGES` - keisti abu. Testai `05_activities`.
 
 ---
 

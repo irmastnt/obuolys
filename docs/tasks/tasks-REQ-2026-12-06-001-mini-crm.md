@@ -221,7 +221,8 @@ decisions: docs/DECISIONS.md
     - `01_rls_isolation`: 2 patikros pakeistos tikrinti savininką, ne vieną id (trigeriai dabar įrašo ir testų duomenis).
   - [x] 7.4 `lib/activity.ts` (veiksmo pavadinimai ir datos formatas LT) + `components/activity/activity-list.tsx`; įjungti į `contacts/[id]` ir `companies/[id]` puslapius
     - 2026-12-13: `lib/activity.ts` jau buvo; naujas `components/activity/activity-list.tsx` + testas `tests/components/activity-list.test.tsx` (RED→GREEN); vitest 254 ✓, tsc ✓, lint ✓. Naujausi įrašai viršuje.
-  - [ ] 7.5 Testai: `tests/lib/activity.test.ts`; E2E papildyti `tests/e2e/deals.spec.ts` (etapo keitimas matomas istorijoje)
+  - [x] 7.5 Testai: `tests/lib/activity.test.ts`; E2E papildyti `tests/e2e/deals.spec.ts` (etapo keitimas matomas istorijoje)
+    - 2026-12-13: `tests/lib/activity.test.ts` jau buvo; E2E `deals.spec.ts` 7 žingsnis - etapo keitimas kontakto puslapio istorijoje, ištrintas sandoris įmonės puslapyje (1/1 ✓, produkcinis build'as); `ActivityList` gavo `aria-label` (sritis „Veiklos istorija“).
   - [ ] 7.6 Etapo pabaiga: `AGENTS.md` → `/po-wiki-update` → `mempalace mine .`
 
 - [ ] **8 Galutinė patikra, E2E, ataskaita (C)** [DEPENDS: 1-7]
