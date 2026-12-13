@@ -228,7 +228,10 @@ decisions: docs/DECISIONS.md
   - RISK FLOOR: high (supabase/tests/*.sql)
   - DoD Phase A: pass (2026-12-13T17:47:17Z, atspaudas eb83aa5f6cb9); `test:rls` 158/158 ✓; E2E 7/7 ✓ (produkcinis build'as); padengimas `lib/activity.ts`, `components/activity/activity-list.tsx` - 100 %.
     - E2E `notes-tasks.spec.ts` krito (istorija kartoja užrašo tekstą → 2 `listitem`); paieška apribota skiltimis „Užrašai“/„Užduotys“.
-  - Phase B.1 Codex: [~] SKIPPED (codex unavailable)
+  - POST: `security-guard` OK (2 žemos pastabos, be veiksmų); `test-quality-guardian` WARN - pataisyta (05_activities 43 patikros).
+  - Phase B.1 Codex (1 ratas, prieš `d8edb4f`): needs-attention, **1 high** - `activities.contact_id/company_id` FK `on delete cascade`
+    ištrina ankstesnę istoriją, ištrynus kontaktą ar įmonę.
+    - BLOCKED: laukia vartotojo sprendimo - A `set null` (nauja migracija + testai + 👤 `db reset`) ar B palikti kaskadą (`docs/DECISIONS.md`).
 
 - [ ] **8 Galutinė patikra, E2E, ataskaita (C)** [DEPENDS: 1-7]
   - **Orchestration**:

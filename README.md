@@ -54,6 +54,7 @@ Starter kit yra paruoštas naudoti kaip Next.js bazė naujam produktui arba esam
 | CI lint/typecheck/test/build | Paruošta |
 | Supabase, Vercel, Stripe ir MCP integracijos | Adaptuojama pagal projektą |
 | Vite + React kelias | Suplanuota dokumentuoti |
+| Mini CRM (įmonės, kontaktai, sandorių lenta, užrašai, užduotys, veiklos istorija) | Įgyvendinama: 1-7 užduotys, liko galutinė patikra (`docs/tasks/tasks-REQ-2026-12-06-001-mini-crm.md`) |
 
 Repo turi pavyzdinius PRD/task artefaktus `docs/requirements/` ir `docs/tasks/`, kuriuos galima pakeisti savo produkto specifikacija.
 
@@ -101,6 +102,20 @@ npm run dev
 
 Aplikacija veikia adresu `http://localhost:3000`.
 
+### Mini CRM lokaliai
+
+CRM naudoja vietinį Supabase (reikia Docker). Konfigūracija - `supabase/config.jsonc`.
+
+```bash
+npx supabase start        # paleidžia vietinę DB; adresus ir raktą parodo `npx supabase status`
+npm run db:reset          # perkuria DB ir pritaiko visas migracijas iš supabase/migrations/
+npm run db:types          # atnaujina lib/supabase/database.types.ts
+```
+
+`.env.local` reikia `NEXT_PUBLIC_SUPABASE_URL` ir `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (iš `npx supabase status`).
+Puslapiai: `/login`, `/signup`, `/deals`, `/contacts`, `/companies`, `/tasks`. Duomenis saugo RLS:
+kiekvienas vartotojas mato tik savo įrašus. Veiklos istoriją rašo DB trigeriai.
+
 ### Patikrinimai
 
 ```bash
@@ -108,6 +123,8 @@ npm run lint
 npx tsc --noEmit
 npm run test:run
 npm run build
+npm run test:rls    # DB ir RLS testai (supabase/tests/*.sql)
+npm run test:e2e    # Playwright E2E (tik chromium, su produkciniu build'u)
 ```
 
 AI starterio struktūros patikra:
@@ -125,7 +142,8 @@ Pavyzdinės reikšmės laikomos `.env.example`. Dažniausiai naudojami starter k
 | Kintamasis | Paskirtis |
 |---|---|
 | `NEXT_PUBLIC_SUPABASE_URL` | Supabase projekto URL |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase public anon key |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase publishable raktas (mini CRM) |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase public anon key (senesnis pavadinimas) |
 | `SUPABASE_SERVICE_ROLE_KEY` | Server-side administracinėms operacijoms |
 | `DATABASE_URL` | Lokaliems SQL/RLS testams |
 | `STRIPE_SECRET_KEY` | Stripe server-side API |
@@ -140,13 +158,17 @@ Pavyzdinės reikšmės laikomos `.env.example`. Dažniausiai naudojami starter k
 ```text
 app/                         Next.js App Router aplikacija
 components/ui/               UI komponentai
+components/{app,contacts,deals,activity}/  Mini CRM komponentai
+lib/                         Gryna logika, validacija, Supabase klientai, auth
+proxy.ts                     Sesijos atnaujinimas ir nukreipimai (Next 16 „middleware“)
+supabase/                    Migracijos, DOWN skriptai (rollbacks/), SQL testai (tests/)
 docs/                        PRD, task sąrašai ir projekto žinynas
 docs/requirements/           Reikalavimų dokumentai
 docs/tasks/                  Implementacijos task sąrašai
 raw/                         Šaltiniai Memoriki wiki pipeline’ui
 wiki/                        Generuojama projekto wiki
 scripts/                     Setup, verify ir tooling skriptai
-tests/                       Vitest smoke/setup testai
+tests/                       Vitest (lib, components, app) ir Playwright E2E (tests/e2e/)
 .github/workflows/           CI ir self-heal workflow’ai
 .claude/                     Claude Code agentai, komandos ir guard'ai
 ```

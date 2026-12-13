@@ -159,3 +159,13 @@ Chronologinis įrašas, ką Memoriki / Claude Code atnaujino wiki'je.
 - [[wiki/concepts/zinomos-problemos]] (3 nauji spąstai: FK kaskada ir `pg_trigger_depth`, pgTAP collation, commit patikra mato tik diff'ą)
 
 **Naujos įžvalgos:** FK kaskados trigeriai nėra „gilesni“ - `pg_trigger_depth()` jų neatskiria; patikimas požymis - tėvo eilutės nebėra. Testai pirma tai pagavo iš karto. `security definer` pagalbinės funkcijos `public` schemoje matosi `database.types.ts` - EXECUTE atimti ir testuoti.
+
+## 2026-12-13 - task-batch
+
+**Šaltinis:** 7 užduotis (7.5-7.6, DoD) - commit'ai `768ccfd`, `27470a9`; `README.md`; Codex adversarial review prieš `d8edb4f`
+**Veiksmas:** E2E istorijai (`deals.spec.ts`), `notes-tasks.spec.ts` paieška apribota skiltimis; `05_activities` sustiprintas iki 43 patikrų (AFTER trigeriai, visi etapų pavadinimai, užrašo trumpinimas, `42501`); `AGENTS.md` 2.5 ir `README.md` (mini CRM paleidimas, testai, aplankai) atnaujinti; įdiegtas Codex CLI.
+**Paveikti puslapiai:**
+- [[wiki/concepts/mini-crm]] (7.5-7.6 būsena, atviras Codex radinys)
+- [[wiki/concepts/zinomos-problemos]] (E2E „strict mode“ dėl istorijos)
+
+**Naujos įžvalgos:** testai tikrino, kad trynimas pavyksta, bet ne tai, ar sena istorija išlieka - tokią spragą rado tik adversarial review. `security-guard` OK, `test-quality-guardian` WARN (pataisyta). Kol Codex radinys neišspręstas, 7 užduotis nežymima `[x]`.

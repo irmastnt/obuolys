@@ -121,3 +121,9 @@ Bendras kontekstas: [[wiki/concepts/pow-workflow]], [[wiki/entities/obuolys-vibe
 - **Priežastis:** tikrintojas mato tik `git diff --cached`. Anksčiau commit'inti ir nekeisti testai į jį nepatenka.
   Taip pat blokuoja, jei commit'e trūksta failų, nuo kurių kodas priklauso (pvz. nepažymėti `lib/auth/`).
 - **Ką daryti:** commit'inti kodą kartu su jo testais ir visomis priklausomybėmis; `--no-verify` nenaudoti.
+
+### E2E: „strict mode violation“ kontakto puslapyje po istorijos atsiradimo
+- **Simptomas:** `getByRole("listitem").filter({ hasText: "<užrašo tekstas>" })` randa 2 elementus.
+- **Priežastis:** veiklos istorija kartoja užrašų ir užduočių tekstą („Užrašas: …“, „Užduotis „…““).
+- **Ką daryti:** eilutes ieškoti tik savo skiltyje - `section` su antrašte „Užrašai“ / „Užduotys“
+  (`tests/e2e/notes-tasks.spec.ts` `noteRow()`, `taskRow()`); istorijos skiltis - `region` „Veiklos istorija“.
