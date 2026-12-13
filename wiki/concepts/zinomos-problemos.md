@@ -80,6 +80,9 @@ Bendras kontekstas: [[wiki/concepts/pow-workflow]], [[wiki/entities/obuolys-vibe
   (trace: „Unexpected end of input“, ChunkLoadError). Du dev serveriai / build'ai vienu metu gadina `.next`.
 - **Ką daryti:** E2E visada su `npm run build && npm run start` (`playwright.config.ts`); lygiagrečiai dirbant
   agentams build'ą ir E2E leisti tik vienam.
+- **2026-12-13:** tas pats nutiko ir vienam `npm run dev` be testų, iškart po nutraukto build'o: `/login` → 500,
+  `ChunkLoadError` … „missing ) after argument list“. Ekrano nuotraukoms ar rankiniam tikrinimui taip pat naudoti
+  `npm run build && npm run start`.
 
 ### dnd-kit pelės vilkimas E2E nepasileidžia
 - **Priežastis:** vilkimas prasideda po 200 ms arba 5 px, bet nutrūksta, jei pelė pajuda > 10 px anksčiau nei
@@ -92,6 +95,10 @@ Bendras kontekstas: [[wiki/concepts/pow-workflow]], [[wiki/entities/obuolys-vibe
   vilkimą per tą laiką, lėtas `next dev` - tik kartais. Ne programos klaida.
 - **Ką daryti:** prieš pelės veiksmus po dialogo - `await expect(page.getByRole("dialog")).toBeHidden()`
   (`tests/e2e/deals.spec.ts` `dragTo`).
+
+### Playwright: `getByRole("option", { name: "Ona" })` randa ir „Jonas“
+- **Priežastis:** `name` pagal nutylėjimą ieško dalies teksto, nepaisydamas didžiųjų raidžių („J**ona**s“).
+- **Ką daryti:** trumpiems vardams `{ name: "Ona", exact: true }` (pasirinkimuose ir nuorodose).
 
 ### Vitest `--coverage.include` su `app/(app)/...` nieko neranda
 - **Priežastis:** skliaustai - šablono simboliai; kartojant `--coverage.include` lieka tik paskutinis.

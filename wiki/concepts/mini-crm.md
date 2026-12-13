@@ -8,6 +8,7 @@ sources:
   - docs/requirements/REQ-2026-12-06-001-mini-crm.md
   - docs/tasks/tasks-REQ-2026-12-06-001-mini-crm.md
   - docs/superpowers/specs/2026-12-06-mini-crm-design.md
+  - docs/reports/2026-12-13-mini-crm.md
 ---
 
 # Mini CRM
@@ -71,6 +72,10 @@ užduotys, veiklos istorija. Kiekvienas vartotojas mato tik savo duomenis (RLS).
   mato tuščius sąrašus. Ant švarios DB: vitest 258, E2E 8/8, `test:rls` 166. `completion-auditor` GO (FR-1…FR-12).
   Po kalbos peržiūros: pranešimai su tašku, „sukurtas“ vietoj „pridėtas“, istorijos etiketė su dvitaškiu
   („Sukurta: …“). `ContactPage`/`CompanyPage` išskaidyti (`loadContact`/`loadCompany`, `ContactDetails`).
+  8.6: ataskaita vartotojui `docs/reports/2026-12-13-mini-crm.md` su 6 nuotraukomis (`docs/reports/img/`).
+  8 užduotis pažymėta baigta vartotojo sprendimu be pakartotinių testų po paskutinių pataisymų (šviežias tik build).
+- **Žinomas atviras radinys (2026-12-13):** 390 px pločio ekrane visas puslapis išlenda horizontaliai -
+  viršutinis meniu (`components/app/sidebar.tsx` mobiliame vaizde) netelpa, „Užduotys“ nukirpta.
 
 ## Svarbūs sprendimai kode
 

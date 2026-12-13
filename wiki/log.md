@@ -181,3 +181,16 @@ dvitaškis, dviejų puslapių skaidymas, `tests/lib/supabase-server.test.ts`); `
 
 **Naujos įžvalgos:** istorijos tekstas kuriamas DB, todėl kalbos pataisa jame kainuoja migraciją ir `db reset`;
 pigiau sutvarkyti rodymą programoje. `.env.example` Claude redaguoti negali - šablono likučius trina vartotojas.
+
+## 2026-12-13 - task-batch
+
+**Šaltinis:** 8 užduotis (8.6, pabaiga) - commit'as `45713e0`; `docs/reports/2026-12-13-mini-crm.md`, `README.md`
+**Veiksmas:** ataskaita vartotojui su 6 ekrano nuotraukomis (produkcinis build'as, naujas bandomasis vartotojas);
+`README.md` - mini CRM būsena „Įgyvendinta“, istorija išlieka ištrynus tėvą, `next dev` įspėjimas, CI `e2e` darbas;
+8 užduotis `[x]` vartotojo sprendimu be pakartotinių testų. Mini CRM užduočių sąrašas baigtas.
+**Paveikti puslapiai:**
+- [[wiki/concepts/mini-crm]] (8.6, atviras mobilaus vaizdo radinys)
+- [[wiki/concepts/zinomos-problemos]] (`next dev` lūžta ir be testų; Playwright `exact` vardams)
+
+**Naujos įžvalgos:** nuotraukos ataskaitai pagavo tai, ko E2E nemato - 390 px pločio puslapis išlenda į šoną.
+Patikrų įrodymai (`po-verify.sh status`) pasenę: po `d45146f` pilnas rinkinys nepaleistas.
