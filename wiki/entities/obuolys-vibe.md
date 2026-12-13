@@ -1,7 +1,7 @@
 ---
 type: entity
 created: 2026-12-11
-updated: 2026-12-11
+updated: 2026-12-13
 sources:
   - package.json
   - .po-config.json
@@ -19,8 +19,10 @@ kuriamas asmeninis mini CRM (`docs/requirements/REQ-2026-12-06-001-mini-crm.md`)
 - **UI:** Tailwind CSS 4, shadcn komponentai `components/ui/` (`button`, `card`, `dialog`, `input`,
   `select` ir kt.), `sonner` pranešimams, `lucide-react` ikonoms.
 - **Validacija:** `zod` 4.
-- **DB:** Supabase (planuojama vietinė per Docker; `supabase/` aplanko dar nėra).
-- **Testai:** Vitest (`npx vitest run`), Playwright (`npm run test:e2e`, testų dar nėra).
+- **DB:** Supabase vietinė per Docker (CLI 3.6, `supabase/config.jsonc`); `@supabase/supabase-js`, `@supabase/ssr`.
+  RLS testai - `npm run test:rls` (`supabase/tests/`), tipai - `lib/supabase/database.types.ts`.
+- **Testai:** Vitest (`npx vitest run`, padengimas `--coverage` per `@vitest/coverage-v8`), Playwright
+  (`npm run test:e2e`, tik `chromium`, testų dar nėra).
 - **Mokėjimai:** nėra.
 
 ## Struktūra
@@ -28,6 +30,7 @@ kuriamas asmeninis mini CRM (`docs/requirements/REQ-2026-12-06-001-mini-crm.md`)
 - `app/` - `layout.tsx`, `page.tsx`, `globals.css` (kol kas startinis puslapis).
 - `components/ui/` - shadcn bazinis UI rinkinys.
 - `lib/utils.ts` - `cn()` klasių suliejimas.
+- `lib/validation/`, `lib/auth/`, `lib/*.ts` - mini CRM gryna logika, žr. [[wiki/concepts/mini-crm]].
 
 ## Ribos (`.po-config.json` → `config`)
 
@@ -36,3 +39,4 @@ Failas ≤ 300 eilučių, funkcija ≤ 50, komponentas ≤ 250; testų padengima
 ## Susiję
 
 - [[wiki/concepts/pow-workflow]] - darbo eiga ir commit patikra šiame projekte.
+- [[wiki/concepts/mini-crm]] - kuriama funkcija ir jos būsena.

@@ -56,3 +56,23 @@ Chronologinis įrašas, ką Memoriki / Claude Code atnaujino wiki'je.
 - `wiki/index.md`
 
 **Naujos įžvalgos:** privati atmintis - tik apie vartotoją ir jo kompiuterį; visa, kas reikalinga kitiems dirbantiems su projektu, eina į git (`AGENTS.md`, `docs/DECISIONS.md`, `wiki/`).
+
+## 2026-12-13 - task-batch
+
+**Šaltinis:** `docs/tasks/tasks-REQ-2026-12-06-001-mini-crm.md` 1 užduotis (A1) + iš anksto 3.5, 4.1, 4.2, 5.1, 5.2, 6.3, 6.4
+**Veiksmas:** vietinis Supabase (CLI 3.6, `config.jsonc`), `test:rls` = `supabase test db`, `db:types` → `lib/supabase/database.types.ts`, Playwright tik `chromium`, `@vitest/coverage-v8`; gryna mini CRM logika `lib/` su testais (padengimas 97 %); `AGENTS.md` 2.3 skyrius.
+**Paveikti puslapiai:**
+- [[wiki/concepts/mini-crm]] (naujas)
+- [[wiki/entities/obuolys-vibe]] (stack atnaujintas)
+- `wiki/index.md`
+
+**Naujos įžvalgos:** Supabase CLI 3.x kuria `config.jsonc`, ne `config.toml` (jsonc laimi, jei yra abu). `npm run db:types` krenta, jei nėra `lib/supabase/` aplanko. `.env.example` ir `.env.local` Claude keisti/skaityti neleidžiama - tai vartotojo žingsniai. Wiki drift patikra blokuoja commit'ą nuo 3 ne-wiki commit'ų po paskutinio `wiki/log.md` įrašo.
+
+## 2026-12-13 - task-batch
+
+**Šaltinis:** `docs/tasks/tasks-REQ-2026-12-06-001-mini-crm.md` 2 užduotis (A2), migracijos `20261213131224`, `20261213131251`
+**Veiksmas:** 6 lentelės, enum `deal_stage`, RLS su FR-5a `exists` patikromis, DOWN skriptai, 102 pgTAP testai; `AGENTS.md` 2.3 papildytas.
+**Paveikti puslapiai:**
+- [[wiki/concepts/mini-crm]] (A2 būsena, sprendimai)
+
+**Naujos įžvalgos:** `npx supabase migration up` Claude leidžiama ir pritaiko naujas migracijas be `db reset`. RLS testuose vien „B negali“ patikrų neužtenka - be „B gali su savo įrašu“ testų politika `using (false)` praeitų nepastebėta (patikrinta mutacija). `TRUNCATE` apeina RLS - teisę reikia atimti.
