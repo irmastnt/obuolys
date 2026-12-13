@@ -4,7 +4,7 @@
 -- sees the company filled by the FR-6a BEFORE trigger. Plus isolation between users.
 -- Ids: ...0a / ...0b = users A / B; c* companies, k* contacts, d* deals, n* notes, t* tasks.
 begin;
-select plan(39);
+select plan(43);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000000a', 'a@test.local'),
@@ -29,6 +29,17 @@ select is_empty(
       'public.deal_stage_label(text)', 'public.activity_parent_deleted(jsonb)']) f
     where has_function_privilege(r, f, 'execute')$$,
   'anon and authenticated cannot execute the history functions');
+
+select is_empty(
+  $$select t.tgname from pg_trigger t join pg_proc p on p.oid = t.tgfoid
+    where p.proname = 'log_activity' and (t.tgtype & 2) <> 0$$,
+  'all log_activity triggers are AFTER triggers (rule 3)');
+select is(
+  array(select public.deal_stage_label(s::text) from unnest(enum_range(null::public.deal_stage)) s),
+  array['Naujas', 'Susisiekta', 'Derybos', 'Laimėtas', 'Pralaimėtas'],
+  'stage labels match lib/deals.ts STAGES for every enum value');
+select is(public.activity_summary('notes', jsonb_build_object('body', repeat('a', 61))),
+  'Užrašas: ' || repeat('a', 60) || '…', 'a long note is cut to 60 characters with …');
 
 -- User A creates one company (A's only history row).
 set local role authenticated;
@@ -106,6 +117,10 @@ select results_eq($$select action, summary from public.activities
     where entity_id = 'd0000000-0000-0000-0000-0000000000d1' and action <> 'created'$$,
   $$values ('stage_changed', 'Sandoris „Svetainė“: Naujas → Derybos')$$,
   'moving a deal to another column is one stage_changed entry');
+select results_eq($$select contact_id, company_id from public.activities
+    where entity_id = 'd0000000-0000-0000-0000-0000000000d1' and action = 'stage_changed'$$,
+  $$values ('a0000000-0000-0000-0000-0000000000a1'::uuid, 'c0000000-0000-0000-0000-0000000000c1'::uuid)$$,
+  'stage_changed entry is linked to the deal''s contact and company');
 update public.deals set position = 7 where id = 'd0000000-0000-0000-0000-0000000000d1';
 select results_eq($$select count(*) from public.activities
     where entity_id = 'd0000000-0000-0000-0000-0000000000d1' and action <> 'created'$$,
@@ -176,7 +191,7 @@ select throws_ok($$update public.activities set summary = 'changed'$$,
 select throws_ok($$delete from public.activities$$,
   '42501', null, 'B cannot delete history rows');
 select throws_ok($$select public.log_activity()$$,
-  null, null, 'log_activity cannot be called directly');
+  '42501', null, 'log_activity cannot be called directly (no EXECUTE)');
 
 reset role;
 select results_eq($$select count(*) from public.activities where user_id = '00000000-0000-0000-0000-00000000000a'$$,

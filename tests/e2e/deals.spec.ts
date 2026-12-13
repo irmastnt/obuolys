@@ -136,7 +136,7 @@ test("sandoris: kūrimas su kontaktu, vilkimas, filtras, redagavimas, trynimas, 
   await expect(renamed).toBeHidden();
   await expect(card(page, "Svetainė")).toBeVisible();
 
-  // 7. History (FR-6, DB triggers): the drag is a stage change on the contact and company pages,
+  // 7. History (FR-6, DB triggers): the drag is a stage change on the contact page,
   // and the deleted deal is still listed on its company's page.
   const history = page.getByRole("region", { name: "Veiklos istorija" });
   await page.goto("/contacts");

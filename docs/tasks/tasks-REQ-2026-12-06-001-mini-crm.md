@@ -224,6 +224,11 @@ decisions: docs/DECISIONS.md
   - [x] 7.5 Testai: `tests/lib/activity.test.ts`; E2E papildyti `tests/e2e/deals.spec.ts` (etapo keitimas matomas istorijoje)
     - 2026-12-13: `tests/lib/activity.test.ts` jau buvo; E2E `deals.spec.ts` 7 žingsnis - etapo keitimas kontakto puslapio istorijoje, ištrintas sandoris įmonės puslapyje (1/1 ✓, produkcinis build'as); `ActivityList` gavo `aria-label` (sritis „Veiklos istorija“).
   - [ ] 7.6 Etapo pabaiga: `AGENTS.md` → `/po-wiki-update` → `mempalace mine .`
+    - 2026-12-13: `AGENTS.md` 2.5 papildytas (istorija); wiki atnaujintas (`/po-wiki-update`), `mempalace mine .` ✓.
+  - RISK FLOOR: high (supabase/tests/*.sql)
+  - DoD Phase A: pass (2026-12-13T17:47:17Z, atspaudas eb83aa5f6cb9); `test:rls` 158/158 ✓; E2E 7/7 ✓ (produkcinis build'as); padengimas `lib/activity.ts`, `components/activity/activity-list.tsx` - 100 %.
+    - E2E `notes-tasks.spec.ts` krito (istorija kartoja užrašo tekstą → 2 `listitem`); paieška apribota skiltimis „Užrašai“/„Užduotys“.
+  - Phase B.1 Codex: [~] SKIPPED (codex unavailable)
 
 - [ ] **8 Galutinė patikra, E2E, ataskaita (C)** [DEPENDS: 1-7]
   - **Orchestration**:

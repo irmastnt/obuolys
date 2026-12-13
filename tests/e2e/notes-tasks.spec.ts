@@ -24,13 +24,24 @@ async function createContact(page: Page, firstName: string) {
   await expect(page).toHaveURL(/\/contacts\/[0-9a-f-]{36}$/, NAVIGATION);
 }
 
+// Since task 7 the contact page also lists notes and tasks in its history, so rows are looked up
+// only inside the „Užrašai“ / „Užduotys“ section.
+const section = (page: Page, heading: string) =>
+  page
+    .locator("section")
+    .filter({ has: page.getByRole("heading", { name: heading, exact: true }) });
+const noteRow = (page: Page, text: string) =>
+  section(page, "Užrašai").getByRole("listitem").filter({ hasText: text });
+const taskRow = (page: Page, text: string) =>
+  section(page, "Užduotys").getByRole("listitem").filter({ hasText: text });
+
 async function addTask(page: Page, title: string, dueDate?: string) {
   await page.getByRole("button", { name: "Nauja užduotis" }).click();
   await page.getByLabel("Pavadinimas").fill(title);
   if (dueDate) await page.getByLabel("Terminas").fill(dueDate);
   await page.getByRole("button", { name: "Išsaugoti" }).click();
   await expect(page.getByRole("dialog")).toBeHidden();
-  await expect(page.getByRole("listitem").filter({ hasText: title })).toBeVisible();
+  await expect(taskRow(page, title)).toBeVisible();
 }
 
 test("užrašai ir užduotys kontakte, /tasks sąrašas", async ({ page }) => {
@@ -54,13 +65,13 @@ test("užrašai ir užduotys kontakte, /tasks sąrašas", async ({ page }) => {
   await page.getByLabel("Tekstas").fill("Skambinti pirmadienį");
   await page.getByRole("button", { name: "Išsaugoti" }).click();
   await expect(page.getByText("Užrašas pridėtas.")).toBeVisible();
-  const note = page.getByRole("listitem").filter({ hasText: "Skambinti pirmadienį" });
+  const note = noteRow(page, "Skambinti pirmadienį");
   await expect(note).toBeVisible();
   await note.getByRole("button", { name: "Redaguoti" }).click();
   await page.getByLabel("Tekstas").fill("Skambinti antradienį");
   await page.getByRole("button", { name: "Išsaugoti" }).click();
   await expect(page.getByText("Užrašas atnaujintas.")).toBeVisible();
-  const edited = page.getByRole("listitem").filter({ hasText: "Skambinti antradienį" });
+  const edited = noteRow(page, "Skambinti antradienį");
   await edited.getByRole("button", { name: "Ištrinti" }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Ištrinti" }).click();
   await expect(page.getByText("Užrašas ištrintas.")).toBeVisible();
@@ -71,13 +82,10 @@ test("užrašai ir užduotys kontakte, /tasks sąrašas", async ({ page }) => {
   await addTask(page, "Ateities užduotis", "2099-01-15");
   await addTask(page, "Pasenusi užduotis", "2020-01-10");
   await addTask(page, "Atliekama užduotis", "2099-01-01");
-  const overdue = page.getByRole("listitem").filter({ hasText: "Pasenusi užduotis" });
+  const overdue = taskRow(page, "Pasenusi užduotis");
   await expect(overdue.getByText("Vėluoja", { exact: true })).toBeVisible();
   await expect(
-    page
-      .getByRole("listitem")
-      .filter({ hasText: "Ateities užduotis" })
-      .getByText("Vėluoja", { exact: true }),
+    taskRow(page, "Ateities užduotis").getByText("Vėluoja", { exact: true }),
   ).toHaveCount(0);
 
   // 3. Mark one done: after a reload it is still on the contact page, checked.
