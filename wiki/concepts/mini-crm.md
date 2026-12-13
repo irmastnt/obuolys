@@ -56,15 +56,15 @@ užduotys, veiklos istorija. Kiekvienas vartotojas mato tik savo duomenis (RLS).
 - **B3 (6 užduotis, pabaiga):** `app/(app)/deals/page.tsx` (lenta, filtras `?company=` per
   `components/deals/company-filter.tsx` ir `lib/deals.ts` `companyFilter()`), `components/deals/deal-form.tsx`
   (kurti, redaguoti, ištrinti), `toBoardDeal()` `board-state.ts`. E2E `tests/e2e/deals.spec.ts` (vilkimas pele).
-- **B4 (7 užduotis, vykdoma; 7.1-7.6 padaryta 2026-12-13, laukia Codex radinio sprendimo):** veiklos istorija.
+- **B4 (7 užduotis, vykdoma; 7.1-7.6 padaryta 2026-12-13, Codex radinys išspręstas):** veiklos istorija.
   `supabase/migrations/20261213183150_activities_triggers.sql`: `public.log_activity()` (`security definer`,
   `search_path = ''`, `user_id` iš `NEW/OLD`) + `AFTER INSERT/UPDATE/DELETE` trigeriai 5 lentelėms; pagalbinės
   `activity_summary()`, `deal_stage_label()`, `activity_parent_deleted()` (EXECUTE atimta iš `anon`/`authenticated`).
   Testai `supabase/tests/05_activities.test.sql` (39). Rodymas - `components/activity/activity-list.tsx`
   kontakto (`contact_id`) ir įmonės (`company_id`) puslapiuose, naujausi viršuje. E2E `deals.spec.ts` 7 žingsnis.
-  **Atviras klausimas (Codex, high):** `activities.contact_id` / `company_id` FK yra `on delete cascade` (A2 schema),
-  todėl ištrynus kontaktą ar įmonę dingsta ir visa ankstesnė su jais susijusi istorija. Sprendžia vartotojas:
-  `set null` (istorija išlieka) ar palikti kaskadą (užrašyti `docs/DECISIONS.md`).
+  Codex radinys (high) išspręstas: `20261213200314_activities_keep_history.sql` - `activities.contact_id` /
+  `company_id` FK `on delete set null`, istorija išlieka ištrynus kontaktą ar įmonę (vartotojo sprendimas A,
+  `docs/DECISIONS.md`). Ištrinto kontakto užrašų ir užduočių įrašai lieka DB be nuorodų (ekrane nematomi).
 - Klaidų puslapis `app/(app)/error.tsx` - lietuviškas, su „Bandyti dar kartą“ (vietoj angliško Next numatytojo).
 
 ## Svarbūs sprendimai kode

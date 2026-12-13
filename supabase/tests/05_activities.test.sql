@@ -4,7 +4,7 @@
 -- sees the company filled by the FR-6a BEFORE trigger. Plus isolation between users.
 -- Ids: ...0a / ...0b = users A / B; c* companies, k* contacts, d* deals, n* notes, t* tasks.
 begin;
-select plan(43);
+select plan(47);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000000a', 'a@test.local'),
@@ -22,6 +22,11 @@ select is(
     where p.proname = 'log_activity' and not t.tgisinternal),
   array['companies','contacts','deals','notes','tasks'],
   'log_activity runs on the 5 CRM tables');
+select is(
+  (select array_agg(conname::text collate "default" || ':' || confdeltype::text order by conname) from pg_constraint
+    where conrelid = 'public.activities'::regclass and contype = 'f' and conname <> 'activities_user_id_fkey'),
+  array['activities_company_id_fkey:n', 'activities_contact_id_fkey:n'],
+  'history links to a contact or company are set null on delete, so history is kept');
 
 select is_empty(
   $$select r || ' / ' || f from unnest(array['anon', 'authenticated']) r,
@@ -154,6 +159,13 @@ select results_eq($$select contact_id, company_id, summary from public.activitie
     where entity_id = 'a0000000-0000-0000-0000-0000000000a1' and action = 'deleted'$$,
   $$values (null::uuid, 'c0000000-0000-0000-0000-0000000000c1'::uuid, 'Kontaktas „Jonas Jonaitis“')$$,
   'contact deleted: entry has only the company, not the deleted contact');
+select results_eq($$select contact_id, company_id from public.activities
+    where entity_id = 'd0000000-0000-0000-0000-0000000000d1' and action = 'stage_changed'$$,
+  $$values (null::uuid, 'c0000000-0000-0000-0000-0000000000c1'::uuid)$$,
+  'earlier deal history of a deleted contact is kept and stays on the company page');
+select results_eq($$select count(*) from public.activities
+    where entity_id = 'e0000000-0000-0000-0000-0000000000e1'$$,
+  array[3::bigint], 'earlier note history of a deleted contact is kept (created, updated, deleted)');
 select is_empty($$select 1 from public.activities where entity_id in
     ('e0000000-0000-0000-0000-0000000000e2', 'f0000000-0000-0000-0000-0000000000f1')
     and action = 'deleted'$$,
@@ -174,6 +186,10 @@ select results_eq($$select contact_id, company_id, summary from public.activitie
     where entity_id = 'c0000000-0000-0000-0000-0000000000c2' and action = 'deleted'$$,
   $$values (null::uuid, null::uuid, 'Įmonė „Beta“')$$,
   'company deleted: entry has no link to the deleted company');
+select results_eq($$select contact_id, company_id from public.activities
+    where entity_id = 'a0000000-0000-0000-0000-0000000000a2' and action = 'created'$$,
+  $$values ('a0000000-0000-0000-0000-0000000000a2'::uuid, null::uuid)$$,
+  'earlier contact history of a deleted company is kept and stays on the contact page');
 select is_empty($$select 1 from public.activities
     where entity_id in ('a0000000-0000-0000-0000-0000000000a2', 'd0000000-0000-0000-0000-0000000000d3')
     and action = 'updated'$$,

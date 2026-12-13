@@ -157,3 +157,16 @@ Patikrinta WSL: `npm run build`, `lint`, `vitest` praeina; E2E testų dar nėra.
   kortelė numetama stulpelio gale (rikiavimo stulpelio viduje nėra).
 - **Darbo eiga:** lygiagretūs agentai tik su nesikertančiais failais; build'ą ir pilną E2E leidžia tik orkestratorius;
   užduotis skelbiama baigta tik po POST tikrintojų ir `completion-auditor` GO.
+
+---
+
+## 2026-12-13 — Veiklos istorija išlieka ištrynus kontaktą ar įmonę
+
+**Šaltiniai:** `supabase/migrations/20261213200314_activities_keep_history.sql`, Codex adversarial review (7 užduotis)
+
+- Pasirinktas variantas A: `activities.contact_id` ir `company_id` dabar `on delete set null` (buvo `cascade`).
+  Ištrynus kontaktą, jo sandorių istorija lieka įmonės puslapyje; ištrynus įmonę - kontaktų istorija lieka kontakto puslapyje.
+- Kodėl: FR-6 reikalauja pilnos, nesuklastojamos istorijos; kaskada tyliai ištrindavo visus ankstesnius įrašus.
+- Kaina: ištrinto kontakto užrašų ir užduočių įrašai lieka DB be jokios nuorodos, todėl ekrane nematomi.
+  Vartotojo ištrynimas (`auth.users`) vis dar ištrina visą jo istoriją.
+- Atmesta: B (istorija ištrinama kartu su kontaktu ar įmone).

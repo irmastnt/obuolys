@@ -193,7 +193,7 @@ decisions: docs/DECISIONS.md
   - [x] 6.8 Testai: `tests/lib/format.test.ts`, `tests/lib/deals.test.ts`, `tests/lib/validation-deal.test.ts`, `tests/components/kanban-board.test.tsx` (nepavykęs `moveDeal` → kortelė grįžta, rodomas pranešimas); E2E `tests/e2e/deals.spec.ts`
   - [x] 6.9 Etapo pabaiga: `AGENTS.md`, `docs/DECISIONS.md` (vilkimo bibliotekos pasirinkimas) → `/po-wiki-update` → `mempalace mine .` → paaiškinimas vartotojui
 
-- [ ] **7 Veiklos istorija — trigeriai (B4: FR-6)** [DEPENDS: 2, 4, 5, 6] — **HIGH**
+- [x] **7 Veiklos istorija — trigeriai (B4: FR-6)** [DEPENDS: 2, 4, 5, 6] — **HIGH**
   - **Orchestration**:
     - _Risk_: high: security definer trigeriai rašo į visų vartotojų istoriją; klaida = duomenų nutekėjimas tarp vartotojų
     - _MCP_:
@@ -223,7 +223,7 @@ decisions: docs/DECISIONS.md
     - 2026-12-13: `lib/activity.ts` jau buvo; naujas `components/activity/activity-list.tsx` + testas `tests/components/activity-list.test.tsx` (RED→GREEN); vitest 254 ✓, tsc ✓, lint ✓. Naujausi įrašai viršuje.
   - [x] 7.5 Testai: `tests/lib/activity.test.ts`; E2E papildyti `tests/e2e/deals.spec.ts` (etapo keitimas matomas istorijoje)
     - 2026-12-13: `tests/lib/activity.test.ts` jau buvo; E2E `deals.spec.ts` 7 žingsnis - etapo keitimas kontakto puslapio istorijoje, ištrintas sandoris įmonės puslapyje (1/1 ✓, produkcinis build'as); `ActivityList` gavo `aria-label` (sritis „Veiklos istorija“).
-  - [ ] 7.6 Etapo pabaiga: `AGENTS.md` → `/po-wiki-update` → `mempalace mine .`
+  - [x] 7.6 Etapo pabaiga: `AGENTS.md` → `/po-wiki-update` → `mempalace mine .`
     - 2026-12-13: `AGENTS.md` 2.5 papildytas (istorija); wiki atnaujintas (`/po-wiki-update`), `mempalace mine .` ✓.
   - RISK FLOOR: high (supabase/tests/*.sql)
   - DoD Phase A: pass (2026-12-13T17:47:17Z, atspaudas eb83aa5f6cb9); `test:rls` 158/158 ✓; E2E 7/7 ✓ (produkcinis build'as); padengimas `lib/activity.ts`, `components/activity/activity-list.tsx` - 100 %.
@@ -231,7 +231,12 @@ decisions: docs/DECISIONS.md
   - POST: `security-guard` OK (2 žemos pastabos, be veiksmų); `test-quality-guardian` WARN - pataisyta (05_activities 43 patikros).
   - Phase B.1 Codex (1 ratas, prieš `d8edb4f`): needs-attention, **1 high** - `activities.contact_id/company_id` FK `on delete cascade`
     ištrina ankstesnę istoriją, ištrynus kontaktą ar įmonę.
-    - BLOCKED: laukia vartotojo sprendimo - A `set null` (nauja migracija + testai + 👤 `db reset`) ar B palikti kaskadą (`docs/DECISIONS.md`).
+    - FIX (vartotojo sprendimas A, 2026-12-13): `supabase/migrations/20261213200314_activities_keep_history.sql` + DOWN;
+      testai pirma (+4, RED 4/47 → GREEN), `test:rls` 166/166 ✓ (pritaikyta `migration up`); `docs/DECISIONS.md`.
+  - Phase B.1 Codex 2 ratas: approve, critical/high = 0 → [x].
+  - 👤 `db reset` po `20261213200314` migracijos ✓; `test:rls` 166/166 ant naujai sukurtos DB ✓.
+  - DoD Phase B: CONDITIONAL-GO (`completion-auditor`, 2026-12-13T18:21:47Z, atspaudas 9d5b6aaf04f1). Sąlygos (`db reset` +
+    `test:rls` + E2E ant švarios DB) įvykdytos: 166/166, E2E 7/7. Pastaba ateičiai: istorijos sąrašas be `limit`.
 
 - [ ] **8 Galutinė patikra, E2E, ataskaita (C)** [DEPENDS: 1-7]
   - **Orchestration**:
@@ -348,7 +353,7 @@ Tvarka sutampa su PRD „Safe Execution Order“: rizikingos DB dalys daromos ta
     skirtumo (pvz. `useDraggable` / hidratacija produkcijoje, trace su `moveDeal` POST). Visi žingsniai po vilkimo
     praeina (patikrinta laikina spec kopija be vilkimo).
   - po to - `completion-auditor`.
-- **7 užduotis (HIGH):** dar nepradėta, laukia vartotojo leidimo.
+- **7 užduotis (HIGH):** baigta 2026-12-13 (CONDITIONAL-GO, sąlygos įvykdytos). Liko 8 užduotis.
 - **8 užduotis:** 8.2 padaryta (CI su Supabase, A variantas). Prieš 8 užd. - išspręsti „Atidėta“.
 - **Darbo būdas:** lygiagretūs agentai tik nesikertantiems failams; build'ą ir pilną E2E leidžia tik orkestratorius;
   vartotojui pranešama tik apie 100 % DoD užduotis.
