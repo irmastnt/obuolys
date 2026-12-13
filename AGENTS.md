@@ -96,6 +96,16 @@ Kiekviena užduotis — verifikuojamas tikslas:
   `{ supabase, userId }`). Išimtis - tik `signIn`/`signUp`/`signOut`.
 - E2E: `npm run test:e2e` (Playwright ≥ 1.66; 1.59 neveikia Ubuntu 26.04). Testai kuria vartotojus vietinėje DB.
 
+### 2.5 Bendri UI ir veiksmų šablonai (mini CRM)
+- Server Action šablonas: `lib/action-state.ts` - `authenticate()` (apgaubia `requireUser()`), `ActionState`,
+  `SAVE_FAILED`, `DELETE_FAILED`; update/delete su `.select("id")` → 0 eilučių = „nerasta“ (RLS paslėpė ar nėra).
+- Formos dialogas `components/app/form-dialog.tsx` (`FormDialog`), trynimas `components/app/confirm-delete.tsx`
+  (`ConfirmDelete`, `redirectTo` - tik fiksuoti keliai), laukai `form-field.tsx`, paieška `search-form.tsx`.
+- Paieška per kelis stulpelius - tik `lib/search.ts` `ilikeAnyFilter()` (kabutės + `escapeLike`), niekada
+  neįterpti vartotojo teksto į `.or()` tiesiogiai. `*` lieka pakaitos simboliu (PostgREST jo neekranuoja).
+- Tuščios reikšmės UI rodomos žodžiu („Nenurodyta“, „Be įmonės“), ne brūkšniu.
+- „Šiandien“ skaičiuojama Lietuvos laiku: `lib/tasks.ts` `todayInVilnius()` (ne serverio UTC data).
+
 ---
 
 ## 3. Memoriki wiki protokolas

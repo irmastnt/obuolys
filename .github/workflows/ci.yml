@@ -62,11 +62,9 @@ jobs:
       - run: npm ci
       - run: npm run build
 
-  # E2E (Playwright) — įjungiamas, kai projekte atsiranda stabilūs kritiniai vartotojo srautai.
-  # Tada pakeisti `if: false` → `if: true` ir pridėti `tests/e2e/smoke.spec.ts`.
+  # E2E (Playwright) + RLS (pgTAP) su vietiniu Supabase CI'e (sprendimas 2026-12-13, 8.2 variantas A).
   e2e:
-    name: E2E (Playwright smoke)
-    if: false
+    name: E2E + RLS (Supabase local)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -75,6 +73,13 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
       - run: npm ci
+      - run: npx supabase start
+      - name: Export public Supabase env (only URL + publishable key)
+        run: |
+          eval "$(npx supabase status -o env)"
+          echo "NEXT_PUBLIC_SUPABASE_URL=$API_URL" >> "$GITHUB_ENV"
+          echo "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=$PUBLISHABLE_KEY" >> "$GITHUB_ENV"
+      - run: npm run test:rls
       - name: Cache Playwright browsers
         uses: actions/cache@v4
         with:

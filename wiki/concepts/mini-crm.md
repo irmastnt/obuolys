@@ -39,6 +39,12 @@ užduotys, veiklos istorija. Kiekvienas vartotojas mato tik savo duomenis (RLS).
   Formos: `app/(auth)/actions.ts` (`signIn`, `signUp`, `signOut`), `auth-form.tsx`; išdėstymas `app/(app)/layout.tsx`
   + `components/app/sidebar.tsx`.
 
+- **B1 (4 užduotis):** įmonės ir kontaktai - `app/(app)/companies/**`, `app/(app)/contacts/**` (sąrašai su `?q=`
+  paieška, detalės, `notFound()` svetimam ar blogam id), bendri `components/app/` (`FormDialog`, `ConfirmDelete`,
+  `deal-list`), `lib/action-state.ts`, `lib/search.ts` `ilikeAnyFilter()`. E2E `tests/e2e/companies-contacts.spec.ts`.
+- **B2 (5 užduotis):** užrašai ir užduotys kontakto puslapyje - `app/(app)/contacts/[id]/actions.ts` (7 veiksmai,
+  tarp jų `toggleTaskDone`), `components/contacts/{notes-section,tasks-section,task-done-toggle}.tsx`;
+  `/tasks` - neatliktos užduotys pagal terminą, vėluojančios pažymėtos. E2E `tests/e2e/notes-tasks.spec.ts`.
 - **B3 (6 užduotis, dalis):** `supabase/migrations/20261213141230_deal_company_from_contact.sql` - `BEFORE`
   trigeris užpildo `deals.company_id` iš kontakto (FR-6a), testas `supabase/tests/04_deal_company_fill.test.sql`.
   Veiksmai `app/(app)/deals/actions.ts`: `createDeal`, `updateDeal`, `deleteDeal`, `moveDeal` → `DealActionState`
@@ -50,7 +56,8 @@ užduotys, veiklos istorija. Kiekvienas vartotojas mato tik savo duomenis (RLS).
 - `formatEuro`: `€` prieš skaičių (dizainas), tūkstančių skirtukas - nelaužiamas tarpas U+00A0;
   sveikos sumos be centų.
 - `formatActivityDate` fiksuoja `Europe/Vilnius`, kad serveris (UTC) ir naršyklė rodytų tą patį laiką.
-- `isOverdue` lygina `YYYY-MM-DD` tekstą - nepriklauso nuo laiko juostos; `today` paduoda kviečiantysis.
+- `isOverdue` lygina `YYYY-MM-DD` tekstą - nepriklauso nuo laiko juostos; `today` = `todayInVilnius()`.
+- Užduoties „atlikta“ varnelė keičiasi iš karto (`useOptimistic`), nepavykus - grįžta ir rodomas pranešimas.
 - `dealSchema` reikalauja kontakto, įmonės arba abiejų. DB to netikrina: ištrynus kontaktą ir įmonę
   (`on delete set null`) DB taisyklė blokuotų trynimą.
 - `authenticated` teisės sumažintos iki select/insert/update/delete (be `TRUNCATE`, kuris apeina RLS).
@@ -63,8 +70,9 @@ užduotys, veiklos istorija. Kiekvienas vartotojas mato tik savo duomenis (RLS).
   negalima. Išvalius sandorio įmonę, kai kontaktas turi įmonę, ji vėl užpildoma (tiesioginis FR-6a skaitymas).
 - Lentoje kortelė numetama stulpelio gale (`nextPosition()`); rikiavimas stulpelio viduje nedaromas,
   `@dnd-kit/helpers` `move()` kol kas nenaudojamas.
-- Paieška per `.or()` (4.6): `escapeLike` nepakanka - kableliai, skliaustai ir taškai `.or()` filtre turi
-  specialią reikšmę; reikia papildomos apsaugos ir testo.
+- Paieška per `.or()`: `ilikeAnyFilter()` reikšmę apgaubia kabutėmis (PostgREST), todėl kableliai, skliaustai ir
+  taškai filtro nebeatkeičia; testuota ir E2E su `a,b)`. `*` lieka pakaitos simboliu.
+- Įmonės `website` rodomas kaip tekstas; prieš darant jį nuoroda - leisti tik `http(s)`.
 
 ## Susiję
 

@@ -131,3 +131,12 @@ Patikrinta WSL: `npm run build`, `lint`, `vitest` praeina; E2E testų dar nėra.
 - Saugos patikros neišjungiamos kaip „lengvas sprendimas“ - ieškoti būdo, kad patikra praeitų teisingai.
 - Wiki drift priminimą galima nutildyti (`git rev-parse HEAD > .claude/.wiki-drift-last-prompted`) tik kai commit'ai yra vien konfigūracija.
 - MemPalace: pokalbių nuorašai lieka tik kompiuteryje; sprendimai saugomi git'e faile `docs/DECISIONS.md`.
+
+---
+
+## 2026-12-13 — E2E ir RLS testai CI'e su vietiniu Supabase
+
+**Šaltiniai:** `.github/workflows/ci.yml`, `docs/tasks/tasks-REQ-2026-12-06-001-mini-crm.md` 8.2
+
+- Pasirinktas variantas A: CI darbas `e2e` paleidžia `npx supabase start`, perduoda programai tik `NEXT_PUBLIC_SUPABASE_URL` ir `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, tada `npm run test:rls` ir `npm run test:e2e`.
+- Kodėl: po 3 užduoties programa be duomenų bazės neveikia; alternatyva (E2E tik lokaliai) leistų klaidoms patekti į `main` nepastebėtoms. Kaina - ilgesnė CI patikra.

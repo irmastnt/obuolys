@@ -39,6 +39,10 @@ yarn-error.log*
 !.env.example
 .mcp.json
 
+# Supabase CLI local state
+supabase/.temp/
+supabase/.branches/
+
 # vercel
 .vercel
 

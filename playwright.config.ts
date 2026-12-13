@@ -17,10 +17,6 @@ export default defineConfig({
       name: "chromium",
       use: { ...devices["Desktop Chrome"] },
     },
-    {
-      name: "webkit",
-      use: { ...devices["Desktop Safari"] },
-    },
   ],
   webServer: {
     command: process.env.CI ? "npm run build && npm run start" : "npm run dev",

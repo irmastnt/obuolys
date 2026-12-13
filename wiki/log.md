@@ -94,3 +94,21 @@ Chronologinis įrašas, ką Memoriki / Claude Code atnaujino wiki'je.
 - [[wiki/concepts/mini-crm]] (A3 baigta, B3 dalis, sprendimai)
 
 **Naujos įžvalgos:** Vitest `--coverage.include` kelias su `(app)` skliaustais neveikia (skliaustai - šablono simboliai) - naudoti `app/**/deals/actions.ts`. Trigerio funkcijos neatsiranda `database.types.ts`. Kai du agentai dirba lygiagrečiai, `npm run build` leisti tik vienam (bendras `.next` aplankas).
+
+## 2026-12-13 - task-batch
+
+**Šaltinis:** `docs/tasks/tasks-REQ-2026-12-06-001-mini-crm.md` 4 užduotis (B1: įmonės ir kontaktai)
+**Veiksmas:** įmonių ir kontaktų CRUD, paieška, trynimas su patvirtinimu, bendri formos/trynimo komponentai; `AGENTS.md` 2.5 skyrius (šablonai).
+**Paveikti puslapiai:**
+- [[wiki/concepts/mini-crm]] (B1, paieškos sprendimas)
+
+**Naujos įžvalgos:** `escapeLike` vieno nepakanka `.or()` filtrui - reikia PostgREST kabučių (`ilikeAnyFilter`). base-ui `Dialog` turi angliškai pažymėtą „Close“ mygtuką - slepiamas, naudojamas „Atšaukti“. Next dev serveris pirmą kartą kompiliuoja kiekvieną puslapį - E2E kartais reikia ilgesnio laukimo.
+
+## 2026-12-13 - task-batch
+
+**Šaltinis:** `docs/tasks/tasks-REQ-2026-12-06-001-mini-crm.md` 5 užduotis (B2: užrašai ir užduotys)
+**Veiksmas:** užrašų ir užduočių CRUD kontakto puslapyje, `/tasks` sąrašas, `todayInVilnius()`; tuščių reikšmių brūkšniai pakeisti žodžiais.
+**Paveikti puslapiai:**
+- [[wiki/concepts/mini-crm]] (B2)
+
+**Naujos įžvalgos:** kartojant `--coverage.include` Vitest palieka tik paskutinį šabloną - naudoti vieną `{a,b,c}` šabloną. Du vienu metu veikiantys Next dev serveriai / build'ai gadina `.next` (ChunkLoadError) - E2E leisti vienam. E2E pagavo realią klaidą: varnelė keitėsi tik po serverio atsakymo.
