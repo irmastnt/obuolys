@@ -95,6 +95,7 @@ Kiekviena užduotis — verifikuojamas tikslas:
 - **Kiekvienas duomenų Server Action pirmiausia kviečia `requireUser()`** (`lib/auth/require-user.ts`, grąžina
   `{ supabase, userId }`). Išimtis - tik `signIn`/`signUp`/`signOut`.
 - E2E: `npm run test:e2e` (Playwright ≥ 1.66; 1.59 neveikia Ubuntu 26.04). Testai kuria vartotojus vietinėje DB.
+  Visada su produkciniu build'u; po dialogo išsaugojimo pelės veiksmus daryti tik kai dialogas dingo (`toBeHidden`).
 
 ### 2.5 Bendri UI ir veiksmų šablonai (mini CRM)
 - Server Action šablonas: `lib/action-state.ts` - `authenticate()` (apgaubia `requireUser()`), `ActionState`,
@@ -105,6 +106,8 @@ Kiekviena užduotis — verifikuojamas tikslas:
   neįterpti vartotojo teksto į `.or()` tiesiogiai. `*` lieka pakaitos simboliu (PostgREST jo neekranuoja).
 - Tuščios reikšmės UI rodomos žodžiu („Nenurodyta“, „Be įmonės“), ne brūkšniu.
 - „Šiandien“ skaičiuojama Lietuvos laiku: `lib/tasks.ts` `todayInVilnius()` (ne serverio UTC data).
+- Sandorių lenta: `components/deals/kanban-board.tsx` (`@dnd-kit/react`, `useOptimistic`), grynoji logika
+  `board-state.ts`; sumos tik per `lib/format.ts` `formatEuro()` („2 400 €“).
 
 ---
 

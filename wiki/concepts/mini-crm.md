@@ -24,7 +24,7 @@ užduotys, veiklos istorija. Kiekvienas vartotojas mato tik savo duomenis (RLS).
   - `lib/auth/errors.ts` - `authErrorMessage()` Supabase klaidas paverčia LT tekstais.
   - `lib/search.ts` - `escapeLike()` (`%`, `_`, `\`).
   - `lib/tasks.ts` - `isOverdue()`, `sortTasks()` (be termino - gale).
-  - `lib/format.ts` - `formatEuro()` → `€2 400`; `lib/deals.ts` - `STAGES` (`new`, `contacted`,
+  - `lib/format.ts` - `formatEuro()` → `2 400 €` (nuo 2026-12-13, anksčiau `€2 400`); `lib/deals.ts` - `STAGES` (`new`, `contacted`,
     `negotiation`, `won`, `lost`), `nextPosition()`.
   - `lib/activity.ts` - `activityLabel()`, `formatActivityDate()` (visada `Europe/Vilnius`).
 
@@ -58,8 +58,8 @@ užduotys, veiklos istorija. Kiekvienas vartotojas mato tik savo duomenis (RLS).
 
 ## Svarbūs sprendimai kode
 
-- `formatEuro`: `€` prieš skaičių (dizainas), tūkstančių skirtukas - nelaužiamas tarpas U+00A0;
-  sveikos sumos be centų.
+- `formatEuro`: lietuviškai `2 400 €` (vartotojo sprendimas 2026-12-13, keičia dizaino `€2 400`); tarpai -
+  nelaužiami U+00A0; sveikos sumos be centų, kitos su 2 skaitmenimis.
 - `formatActivityDate` fiksuoja `Europe/Vilnius`, kad serveris (UTC) ir naršyklė rodytų tą patį laiką.
 - `isOverdue` lygina `YYYY-MM-DD` tekstą - nepriklauso nuo laiko juostos; `today` = `todayInVilnius()`.
 - Užduoties „atlikta“ varnelė keičiasi iš karto (`useOptimistic`), nepavykus - grįžta ir rodomas pranešimas.

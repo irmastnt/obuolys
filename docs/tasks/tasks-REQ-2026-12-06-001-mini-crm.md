@@ -111,7 +111,7 @@ decisions: docs/DECISIONS.md
   - [x] 3.9 Testai: `tests/lib/auth-validation.test.ts`, `tests/lib/auth-errors.test.ts`, `tests/lib/require-user.test.ts` (mock klientas); E2E `tests/e2e/auth.spec.ts` (registracija → `/deals`, neprisijungęs → `/login`, atsijungimas)
   - [x] 3.10 Etapo pabaiga: `AGENTS.md` (auth srautas, `proxy.ts`, `requireUser`) → `/po-wiki-update` → `mempalace mine .` → paaiškinimas vartotojui
 
-- [ ] **4 Įmonės ir kontaktai (B1: FR-7, FR-8, FR-11)** [DEPENDS: 3] [BLOCKS: 5, 6, 7]
+- [x] **4 Įmonės ir kontaktai (B1: FR-7, FR-8, FR-11)** [DEPENDS: 3] [BLOCKS: 5, 6, 7]
   - **Orchestration**:
     - _MCP_:
       - context7 (`query-docs` — Server Actions + `useActionState`, `revalidatePath`, zod 4)
@@ -130,15 +130,15 @@ decisions: docs/DECISIONS.md
       - `npm run build`, `npm run lint`
   - [x] 4.1 `lib/validation/company.ts`, `lib/validation/contact.ts` (zod: `name`/`first_name` privalomi; el. paštas formatas, jei įvestas; tušti laukai → `null`) [BLOCKS: 4.3, 4.6]
   - [x] 4.2 `lib/search.ts`: `escapeLike(q)` (`%`, `_`, `\` ekranavimas `ilike` užklausai)
-  - [ ] 4.3 `app/(app)/companies/actions.ts`: `createCompany`, `updateCompany`, `deleteCompany` — `requireUser()`, validacija, `revalidatePath("/companies")` (+ `/companies/[id]`)
-  - [ ] 4.4 `app/(app)/companies/page.tsx` (sąrašas, paieška `?q=`, tuščia būsena) ir `app/(app)/companies/[id]/page.tsx` (duomenys, kontaktai, sandoriai; istorijos vieta — 7 užd.)
-  - [ ] 4.5 `components/companies/company-form.tsx` (dialogas kurti/redaguoti) ir `components/app/confirm-delete.tsx` (bendras trynimo patvirtinimas)
-  - [ ] 4.6 `app/(app)/contacts/actions.ts` (CRUD kaip 4.3), `app/(app)/contacts/page.tsx` (paieška pagal vardą, pavardę, el. paštą), `app/(app)/contacts/[id]/page.tsx` (įmonė, sandoriai; vietos užrašams/užduotims — 5 užd.)
-  - [ ] 4.7 `components/contacts/contact-form.tsx` (su įmonės `select`, `components/ui/select.tsx`)
-  - [ ] 4.8 Testai: `tests/lib/validation-company-contact.test.ts`, `tests/lib/search.test.ts`, `tests/app/companies-actions.test.ts` ir `tests/app/contacts-actions.test.ts` (be vartotojo → klaida; bloga įvestis → klaida be DB kvietimo; sėkmė → `revalidatePath`); E2E `tests/e2e/companies-contacts.spec.ts`
-  - [ ] 4.9 Etapo pabaiga: `AGENTS.md` → `/po-wiki-update` → `mempalace mine .`
+  - [x] 4.3 `app/(app)/companies/actions.ts`: `createCompany`, `updateCompany`, `deleteCompany` — `requireUser()`, validacija, `revalidatePath("/companies")` (+ `/companies/[id]`)
+  - [x] 4.4 `app/(app)/companies/page.tsx` (sąrašas, paieška `?q=`, tuščia būsena) ir `app/(app)/companies/[id]/page.tsx` (duomenys, kontaktai, sandoriai; istorijos vieta — 7 užd.)
+  - [x] 4.5 `components/companies/company-form.tsx` (dialogas kurti/redaguoti) ir `components/app/confirm-delete.tsx` (bendras trynimo patvirtinimas)
+  - [x] 4.6 `app/(app)/contacts/actions.ts` (CRUD kaip 4.3), `app/(app)/contacts/page.tsx` (paieška pagal vardą, pavardę, el. paštą), `app/(app)/contacts/[id]/page.tsx` (įmonė, sandoriai; vietos užrašams/užduotims — 5 užd.)
+  - [x] 4.7 `components/contacts/contact-form.tsx` (su įmonės `select`, `components/ui/select.tsx`)
+  - [x] 4.8 Testai: `tests/lib/validation-company-contact.test.ts`, `tests/lib/search.test.ts`, `tests/app/companies-actions.test.ts` ir `tests/app/contacts-actions.test.ts` (be vartotojo → klaida; bloga įvestis → klaida be DB kvietimo; sėkmė → `revalidatePath`); E2E `tests/e2e/companies-contacts.spec.ts`
+  - [x] 4.9 Etapo pabaiga: `AGENTS.md` → `/po-wiki-update` → `mempalace mine .`
 
-- [ ] **5 Užrašai ir užduotys (B2: FR-10)** [DEPENDS: 4]
+- [x] **5 Užrašai ir užduotys (B2: FR-10)** [DEPENDS: 4]
   - **Orchestration**:
     - _MCP_:
       - playwright (`browser_click`, `browser_snapshot` — užrašai, užduotis atlikta, `/tasks` rikiavimas)
@@ -155,13 +155,13 @@ decisions: docs/DECISIONS.md
       - `npm run build`, `npm run lint`
   - [x] 5.1 `lib/validation/note-task.ts` (užrašo tekstas privalomas; užduoties pavadinimas privalomas, `due_date` neprivaloma data) [BLOCKS: 5.3]
   - [x] 5.2 `lib/tasks.ts`: `isOverdue(task, today)`, `sortTasks(tasks)` (pagal terminą, be termino — gale)
-  - [ ] 5.3 `app/(app)/contacts/[id]/actions.ts`: užrašų ir užduočių CRUD, `toggleTaskDone` — `requireUser()`, `revalidatePath`
-  - [ ] 5.4 `components/contacts/notes-section.tsx`, `components/contacts/tasks-section.tsx`; įjungti į `app/(app)/contacts/[id]/page.tsx`
-  - [ ] 5.5 `app/(app)/tasks/page.tsx`: neatliktos užduotys (`order due_date nulls last`), vėluojančios pažymėtos, nuoroda į kontaktą
-  - [ ] 5.6 Testai: `tests/lib/tasks.test.ts`, `tests/lib/validation-note-task.test.ts`, `tests/app/contact-notes-tasks-actions.test.ts`; E2E `tests/e2e/notes-tasks.spec.ts`
-  - [ ] 5.7 Etapo pabaiga: `AGENTS.md` → `/po-wiki-update` → `mempalace mine .`
+  - [x] 5.3 `app/(app)/contacts/[id]/actions.ts`: užrašų ir užduočių CRUD, `toggleTaskDone` — `requireUser()`, `revalidatePath`
+  - [x] 5.4 `components/contacts/notes-section.tsx`, `components/contacts/tasks-section.tsx`; įjungti į `app/(app)/contacts/[id]/page.tsx`
+  - [x] 5.5 `app/(app)/tasks/page.tsx`: neatliktos užduotys (`order due_date nulls last`), vėluojančios pažymėtos, nuoroda į kontaktą
+  - [x] 5.6 Testai: `tests/lib/tasks.test.ts`, `tests/lib/validation-note-task.test.ts`, `tests/app/contact-notes-tasks-actions.test.ts`; E2E `tests/e2e/notes-tasks.spec.ts`
+  - [x] 5.7 Etapo pabaiga: `AGENTS.md` → `/po-wiki-update` → `mempalace mine .`
 
-- [ ] **6 Sandorių kanban lenta (B3: FR-9, FR-6a, FR-11)** [DEPENDS: 4] [BLOCKS: 7]
+- [x] **6 Sandorių kanban lenta (B3: FR-9, FR-6a, FR-11)** [DEPENDS: 4] [BLOCKS: 7]
   - **Orchestration**:
     - _MCP_:
       - context7 (`query-docs` — vilkimo biblioteka ir React 19.2 suderinamumas, `useOptimistic`)
@@ -183,15 +183,15 @@ decisions: docs/DECISIONS.md
       - playwright — vilkti į „Derybos“ → išlieka po perkrovimo; filtras `?company=`
       - → paaiškinimas vartotojui (G-5)
   - [x] 6.1 Įdiegti `@dnd-kit/react`, `@dnd-kit/helpers` (Context7 2026-12-12: `DragDropProvider` + `move()` tarp stulpelių); patikrinti React 19.2 peer priklausomybę [BLOCKS: 6.6]
-  - [ ] 6.2 Migracija `supabase/migrations/<ts>_deal_company_from_contact.sql`: `BEFORE INSERT/UPDATE` trigeris ant `deals` (FR-6a) + `supabase/rollbacks/<ts>_deal_company_from_contact_down.sql`; testas `supabase/tests/04_deal_company_fill.test.sql`
-  - [ ] 6.2a 👤 `npx supabase db reset`; tada `npm run test:rls` (FR-6a testas žalias) ir `npm run db:types`
-  - [x] 6.3 `lib/format.ts` (`formatEuro` → `€2 400`, `lt-LT`) ir `lib/deals.ts` (`STAGES` su LT pavadinimais, `nextPosition`)
+  - [x] 6.2 Migracija `supabase/migrations/<ts>_deal_company_from_contact.sql`: `BEFORE INSERT/UPDATE` trigeris ant `deals` (FR-6a) + `supabase/rollbacks/<ts>_deal_company_from_contact_down.sql`; testas `supabase/tests/04_deal_company_fill.test.sql`
+  - [x] 6.2a 👤 `npx supabase db reset`; tada `npm run test:rls` (FR-6a testas žalias) ir `npm run db:types`
+  - [x] 6.3 `lib/format.ts` (`formatEuro` → `2 400 €`, `lt-LT`; vartotojo sprendimas 2026-12-13, žr. `docs/DECISIONS.md`) ir `lib/deals.ts` (`STAGES` su LT pavadinimais, `nextPosition`)
   - [x] 6.4 `lib/validation/deal.ts` (pavadinimas privalomas, suma ≥ 0, ne daugiau 2 skaitmenų po kablelio, `stage` iš enum)
-  - [ ] 6.5 `app/(app)/deals/actions.ts`: `createDeal`, `updateDeal`, `deleteDeal`, `moveDeal(id, stage, position)` — `requireUser()`, `revalidatePath("/deals")`
-  - [ ] 6.6 `app/(app)/deals/page.tsx`: sandoriai + filtras `?company=`, įmonių sąrašas filtrui
-  - [ ] 6.7 `components/deals/kanban-board.tsx` (kliento; `DragDropProvider`, `useOptimistic`, nepavykus — grąžina ir `toast.error`), `kanban-column.tsx`, `deal-card.tsx`, `deal-form.tsx` — kiekvienas ≤ 250 eil. (`file-splitter` planas PRE)
-  - [ ] 6.8 Testai: `tests/lib/format.test.ts`, `tests/lib/deals.test.ts`, `tests/lib/validation-deal.test.ts`, `tests/components/kanban-board.test.tsx` (nepavykęs `moveDeal` → kortelė grįžta, rodomas pranešimas); E2E `tests/e2e/deals.spec.ts`
-  - [ ] 6.9 Etapo pabaiga: `AGENTS.md`, `docs/DECISIONS.md` (vilkimo bibliotekos pasirinkimas) → `/po-wiki-update` → `mempalace mine .` → paaiškinimas vartotojui
+  - [x] 6.5 `app/(app)/deals/actions.ts`: `createDeal`, `updateDeal`, `deleteDeal`, `moveDeal(id, stage, position)` — `requireUser()`, `revalidatePath("/deals")`
+  - [x] 6.6 `app/(app)/deals/page.tsx`: sandoriai + filtras `?company=`, įmonių sąrašas filtrui
+  - [x] 6.7 `components/deals/kanban-board.tsx` (kliento; `DragDropProvider`, `useOptimistic`, nepavykus — grąžina ir `toast.error`), `kanban-column.tsx`, `deal-card.tsx`, `deal-form.tsx` — kiekvienas ≤ 250 eil. (`file-splitter` planas PRE)
+  - [x] 6.8 Testai: `tests/lib/format.test.ts`, `tests/lib/deals.test.ts`, `tests/lib/validation-deal.test.ts`, `tests/components/kanban-board.test.tsx` (nepavykęs `moveDeal` → kortelė grįžta, rodomas pranešimas); E2E `tests/e2e/deals.spec.ts`
+  - [x] 6.9 Etapo pabaiga: `AGENTS.md`, `docs/DECISIONS.md` (vilkimo bibliotekos pasirinkimas) → `/po-wiki-update` → `mempalace mine .` → paaiškinimas vartotojui
 
 - [ ] **7 Veiklos istorija — trigeriai (B4: FR-6)** [DEPENDS: 2, 4, 5, 6] — **HIGH**
   - **Orchestration**:
@@ -308,13 +308,44 @@ FINAL VERIFICATION:
 - [x] `getClaims()` veikia su lokaliais JWT raktais (VERIFIED 2026-12-13: E2E registracija, prisijungimas, atsijungimas)
 - [x] pgTAP testai gali kurti `auth.users` įrašus transakcijoje (VERIFIED 2026-12-13: 2.1)
 - [x] `@dnd-kit/react` peer priklausomybė leidžia React 19.2 (VERIFIED 2026-12-13: 0.5.4, `^18 || ^19`)
-- [ ] `components/ui/dialog.tsx`, `select.tsx` (base-ui) props tinka formoms (NOT VERIFIED — perskaityti prieš 4.5)
+- [x] `components/ui/dialog.tsx`, `select.tsx` (base-ui) props tinka formoms (VERIFIED 2026-12-13: 4.5, 4.7)
 - [ ] CI `npm run build` praeina be `.env.local` (NOT VERIFIED — 3 užd.)
 
 ### Safe Execution Order
 
 1 (LOW) → 2 (HIGH, izoliuota, testai pirma) → 3 (MED) → 4 (LOW) → 5 ir 6 (LOW/MED, lygiagrečiai galima) → 7 (HIGH) → 8.
 Tvarka sutampa su PRD „Safe Execution Order“: rizikingos DB dalys daromos tada, kai jas galima izoliuotai išbandyti.
+
+## Sesijos perdavimas (2026-12-13, prieš /clear)
+
+- **Baigta 100 % (DoD + POST tikrintojai + `completion-auditor` GO):** 1, 2, 3, 4, 5 užduotys.
+- **Atnaujinta 2026-12-13 po /clear:** 6.2a (`test:rls` 119 ✓, `db:types` be pakeitimų), `npm run build` ✓,
+  vilkimo E2E išspręstas (žr. „Atidėta“), vitest 251 ✓, lint ✓, tsc ✓. 6.9 baigta; `completion-auditor` CONDITIONAL-GO (pastabos sutvarkytos). **6 užduotis baigta.**
+  👤 Ištrinti laikiną `tests/e2e/zz-probe.spec.ts` (Claude neleista) - į commit'ą jo nedėti.
+- **6 užduotis - kodas padarytas, NEBAIGTA:**
+  - POST tikrintojų pastabos ištaisytos ir patikrintos (2026-12-13): vitest 251 ✓, lint ✓, tsc ✓, `test:rls` 119 ✓;
+    sumų formatas jau „2 400 €“; filtro „klaida“ nepasitvirtino (pridėtas testas).
+  - liko: 👤 6.2a `npx supabase db reset` + `npm run test:rls`; `npm run build`; 6.9 (AGENTS.md, wiki, `mempalace mine .`);
+    vilkimo E2E (žr. „Atidėta“) - **SVARBU:** su produkciniu build'u vilkimas krenta **kiekvieną kartą** (2/2, net
+    leidžiant vieną spec'ą), su `next dev` dažniausiai praeidavo. Tai jau nebe atsitiktinumas - pradėti nuo šito
+    skirtumo (pvz. `useDraggable` / hidratacija produkcijoje, trace su `moveDeal` POST). Visi žingsniai po vilkimo
+    praeina (patikrinta laikina spec kopija be vilkimo).
+  - po to - `completion-auditor`.
+- **7 užduotis (HIGH):** dar nepradėta, laukia vartotojo leidimo.
+- **8 užduotis:** 8.2 padaryta (CI su Supabase, A variantas). Prieš 8 užd. - išspręsti „Atidėta“.
+- **Darbo būdas:** lygiagretūs agentai tik nesikertantiems failams; build'ą ir pilną E2E leidžia tik orkestratorius;
+  vartotojui pranešama tik apie 100 % DoD užduotis.
+
+## Atidėta (eilėje)
+
+- ~~**Nestabilus E2E `tests/e2e/deals.spec.ts` vilkimas**~~ **IŠSPRĘSTA 2026-12-13:** užsidarančio dialogo fonas
+  pagaudavo pelės paspaudimą; `dragTo` dabar laukia, kol dialogas dings. Pilnas E2E 3/3 kartus žalias (7/7).
+  Senas aprašas: (vartotojo sprendimas 2026-12-13: daryti vėliau, prieš 8 užd.).
+  Simptomas: pilname lygiagrečiame `npm run test:e2e` ~1 iš 3-4 kartų „Derybos (0)“ - kortelė nepajuda, klaidos
+  pranešimo nėra; vienas spec'as atskirai praeina. Jau padaryta: `expect` laukimas (vėliau grąžintas), pirmas
+  judesys 6 px (dnd-kit 5 px / 10 px tolerancija), E2E su produkciniu build'u (pašalino nepilnus JS failus
+  iš `next dev`). Liko: užfiksuoti trace su produkciniu build'u ir patikrinti, ar `moveDeal` POST išvis siunčiamas.
+  Kol neišspręsta, 6 užduotis nežymima 100 % (6.8). Su produkciniu build'u krenta visada - žr. „Sesijos perdavimas“.
 
 ## Open Questions
 

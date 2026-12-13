@@ -1,11 +1,12 @@
 ---
 type: concept
 created: 2026-12-12
-updated: 2026-12-12
+updated: 2026-12-13
 sources:
   - .claude/hooks/pre-commit.sh
   - .claude/settings.json
   - .po-config.json
+  - tests/e2e/deals.spec.ts
 ---
 
 # Žinomos problemos ir jų sprendimai
@@ -53,3 +54,48 @@ Bendras kontekstas: [[wiki/concepts/pow-workflow]], [[wiki/entities/obuolys-vibe
 - **Priežastis:** Git Bash `/c` paverčia `C:/`, todėl užregistruojama `Args: C:/ npx ...`.
 - **Ką daryti:** `MSYS_NO_PATHCONV=1 claude mcp add <vardas> -- cmd /c npx -y <paketas>`. Naujas MCP
   serveris įsikelia tik perkrovus Claude Code.
+
+## Commit patikra (papildymas 2026-12-13)
+
+### `secret-scan`: „credential-URL“ ne tame faile, kurį įtari
+- **Simptomas:** commit'as su `supabase/config.jsonc` sustabdomas „credential-URL“.
+- **Priežastis:** patikra žiūri į visus staged failus kartu; kaltas buvo `.env.example` su
+  `DATABASE_URL` su vartotoju ir slaptažodžiu adrese (`postgresql://` + `vartotojas:slaptažodis` + `@...`) (net vietinis numatytasis slaptažodis atitinka šabloną).
+- **Ką daryti:** `.env.example` laikyti tik `NEXT_PUBLIC_SUPABASE_URL` ir `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`.
+
+### `wiki-gate` stabdo, nors wiki „atnaujintas“
+- **Priežastis:** skaičiuojami commit'ai po paskutinio commit'o, kuris lietė **`wiki/log.md`** (ne bet kurį wiki failą);
+  riba 3 (įskaitant dabartinį).
+- **Ką daryti:** kiekvieną kodo commit'ą daryti kartu su `wiki/log.md` įrašu arba pirma commit'inti `wiki/`.
+
+## WSL aplinka (2026-12-13)
+
+### `npm run test:e2e`: „Executable doesn't exist … chromium_headless_shell-1217“
+- **Priežastis:** Playwright 1.59 neatsisiunčia naršyklės Ubuntu 26.04.
+- **Ką daryti:** `@playwright/test` ≥ 1.66 (naudoja jau esančią `chromium-1259`).
+
+### E2E atsitiktinai krenta: puslapis „neatgyja“, nukreipimas ar vilkimas nesuveikia
+- **Priežastis:** `next dev` projekte ant `D:` (WSL 9p) lygiagrečių testų metu atiduoda nepilnus JS failus
+  (trace: „Unexpected end of input“, ChunkLoadError). Du dev serveriai / build'ai vienu metu gadina `.next`.
+- **Ką daryti:** E2E visada su `npm run build && npm run start` (`playwright.config.ts`); lygiagrečiai dirbant
+  agentams build'ą ir E2E leisti tik vienam.
+
+### dnd-kit pelės vilkimas E2E nepasileidžia
+- **Priežastis:** vilkimas prasideda po 200 ms arba 5 px, bet nutrūksta, jei pelė pajuda > 10 px anksčiau nei
+  suveikia laikmatis (apkrovoje jis vėluoja).
+- **Ką daryti:** E2E pirmas judesys 6 px, tada į tikslą.
+
+### E2E: vilkimas po formos išsaugojimo nesuveikia (su produkciniu build'u - visada)
+- **Priežastis:** užsidarančio dialogo permatomas fonas (`fixed inset-0`) dar ~0,2 s dengia lentą; pelės paspaudimas
+  tenka jam, todėl dnd-kit vilkimas neprasideda ir `moveDeal` nesiunčiamas. Greitas produkcinis build'as pasiekia
+  vilkimą per tą laiką, lėtas `next dev` - tik kartais. Ne programos klaida.
+- **Ką daryti:** prieš pelės veiksmus po dialogo - `await expect(page.getByRole("dialog")).toBeHidden()`
+  (`tests/e2e/deals.spec.ts` `dragTo`).
+
+### Vitest `--coverage.include` su `app/(app)/...` nieko neranda
+- **Priežastis:** skliaustai - šablono simboliai; kartojant `--coverage.include` lieka tik paskutinis.
+- **Ką daryti:** `--coverage.include='{app/**/deals/**,components/deals/**}'`.
+
+### Claude negali liesti `.env*`, `db reset`, `psql`
+- Leidimai draudžia; tai vartotojo žingsniai. Leidžiama: `npx supabase start/status/test db`,
+  `npx supabase migration up` (pritaiko naujas migracijas be trynimo).

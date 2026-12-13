@@ -121,3 +121,31 @@ Chronologinis įrašas, ką Memoriki / Claude Code atnaujino wiki'je.
 - [[wiki/concepts/mini-crm]] (B3 pabaiga, klaidos puslapis)
 
 **Naujos įžvalgos:** `next dev` projekte WSL'e ant `D:` disko lygiagrečių E2E metu kartais atiduoda nepilnus JS failus (trace: „Unexpected end of input“) - puslapis neatgyja, vilkimas ir nukreipimai „nepavyksta“ atsitiktinai. Ne programos klaida - todėl E2E visada su produkciniu build'u. dnd-kit pelės vilkimas prasideda po 200 ms arba 5 px, bet nutrūksta, jei pelė pasislenka > 10 px anksčiau nei suveikia laikmatis - E2E pirmas judesys 6 px.
+
+## 2026-12-13 - manual
+
+**Šaltinis:** sesijos santrauka prieš `/clear`; `docs/DECISIONS.md`, `wiki/concepts/zinomos-problemos.md`, užduočių sąrašo „Sesijos perdavimas“
+**Veiksmas:** 1-5 užduotys baigtos; 6 užduotis taisoma; sprendimai (sumų formatas „2 400 €“, E2E produkciniu build'u) ir spąstai (WSL E2E, Playwright, dnd-kit, wiki-gate, secret-scan) užrašyti.
+**Paveikti puslapiai:**
+- [[wiki/concepts/zinomos-problemos]] (7 nauji spąstai)
+- [[wiki/concepts/mini-crm]]
+
+**Naujos įžvalgos:** kitai sesijai pradėti nuo užduočių sąrašo skyriaus „Sesijos perdavimas“.
+
+## 2026-12-13 - task-batch
+
+**Šaltinis:** 6 užduoties POST tikrintojų pataisymai; `lib/format.ts`
+**Veiksmas:** sumos rodomos „2 400 €“; papildyti sandorių testai (SQL 17, veiksmų, puslapio); `aria-label` redagavimo mygtukams.
+**Paveikti puslapiai:**
+- [[wiki/concepts/mini-crm]] (sumų formatas)
+
+**Naujos įžvalgos:** su produkciniu build'u sandorių vilkimo E2E krenta nuolat (su `next dev` - tik kartais) - tai gera atspirtis tolesnei paieškai.
+
+## 2026-12-13 - task-batch
+
+**Šaltinis:** 6 užduoties pabaiga (6.2a, 6.9); `tests/e2e/deals.spec.ts`; `AGENTS.md`
+**Veiksmas:** po `db reset` `test:rls` 119 ✓, build ✓; rasta ir pašalinta vilkimo E2E kritimo priežastis; AGENTS.md papildytas E2E ir sandorių lentos pastabomis.
+**Paveikti puslapiai:**
+- [[wiki/concepts/zinomos-problemos]] (naujas spąstas: užsidarančio dialogo fonas)
+
+**Naujos įžvalgos:** vilkimas „nesuveikdavo“, nes paspaudimas tekdavo užsidarančio dialogo fonui - trace rodė, kad `moveDeal` POST išvis nesiunčiamas. Produkcinis build'as greitesnis, todėl klaida kartojosi visada. Po dialogo pelės veiksmus daryti tik po `toBeHidden()`.

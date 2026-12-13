@@ -140,3 +140,20 @@ Patikrinta WSL: `npm run build`, `lint`, `vitest` praeina; E2E testų dar nėra.
 
 - Pasirinktas variantas A: CI darbas `e2e` paleidžia `npx supabase start`, perduoda programai tik `NEXT_PUBLIC_SUPABASE_URL` ir `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, tada `npm run test:rls` ir `npm run test:e2e`.
 - Kodėl: po 3 užduoties programa be duomenų bazės neveikia; alternatyva (E2E tik lokaliai) leistų klaidoms patekti į `main` nepastebėtoms. Kaina - ilgesnė CI patikra.
+
+---
+
+## 2026-12-13 — Mini CRM įgyvendinimo sprendimai
+
+**Šaltiniai:** `docs/tasks/tasks-REQ-2026-12-06-001-mini-crm.md`, `wiki/concepts/mini-crm.md`
+
+- **Sumų formatas „2 400 €“** (euro ženklas po sumos, nelaužiamas tarpas; centai tik jei yra) - vartotojo sprendimas,
+  keičia dizaino „€2 400“, nes lietuviškai natūraliau ir atitinka lauką „Suma, €“.
+- **FR-6a pažodžiui:** jei sandoris turi kontaktą su įmone, o įmonė tuščia - ji užpildoma (ir išvalius). Kad sandoris
+  liktų „Be įmonės“, reikėtų keisti reikalavimą.
+- **`?company=` filtras:** naudojamas tik jei tai vartotojo įmonės id; kitaip rodomi visi sandoriai, be klaidos.
+- **E2E visada prieš produkcinį build'ą**, ir lokaliai: `next dev` ant WSL `D:` disko duoda nestabilius rezultatus.
+- **Playwright 1.66, `@dnd-kit/react` 0.5.4, `@vitest/coverage-v8`** pridėti; vilkimas per `useDraggable`/`useDroppable`,
+  kortelė numetama stulpelio gale (rikiavimo stulpelio viduje nėra).
+- **Darbo eiga:** lygiagretūs agentai tik su nesikertančiais failais; build'ą ir pilną E2E leidžia tik orkestratorius;
+  užduotis skelbiama baigta tik po POST tikrintojų ir `completion-auditor` GO.
