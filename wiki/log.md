@@ -76,3 +76,12 @@ Chronologinis įrašas, ką Memoriki / Claude Code atnaujino wiki'je.
 - [[wiki/concepts/mini-crm]] (A2 būsena, sprendimai)
 
 **Naujos įžvalgos:** `npx supabase migration up` Claude leidžiama ir pritaiko naujas migracijas be `db reset`. RLS testuose vien „B negali“ patikrų neužtenka - be „B gali su savo įrašu“ testų politika `using (false)` praeitų nepastebėta (patikrinta mutacija). `TRUNCATE` apeina RLS - teisę reikia atimti.
+
+## 2026-12-13 - task-batch
+
+**Šaltinis:** `docs/tasks/tasks-REQ-2026-12-06-001-mini-crm.md` 3 užduotis (A3, vykdoma) ir CI sprendimas (8.2 variantas A)
+**Veiksmas:** prisijungimas, registracija, atsijungimas, `proxy.ts` nukreipimai, `requireUser()`, išdėstymas su šoniniu meniu; CI `e2e` darbas įjungtas su vietiniu Supabase (`test:rls` + Playwright).
+**Paveikti puslapiai:**
+- [[wiki/concepts/mini-crm]] (A3 būsena, auth sprendimai)
+
+**Naujos įžvalgos:** Playwright 1.59 neatsisiunčia naršyklės Ubuntu 26.04 (WSL) - `npm run test:e2e` krenta „Executable doesn't exist“; naujesnė versija naudoja jau esančią `chromium-1259`. `secret-scan` blokuoja URL su `vardas:slaptažodis@` net ir vietiniam `postgres:postgres` - tokių eilučių `.env.example` nelaikyti. Pirmas `npm run dev` po naujų maršrutų kartais grąžina 404 - padeda perkrovimas.
