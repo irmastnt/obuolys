@@ -15,3 +15,16 @@ export function sortTasks<T extends DueDate>(tasks: readonly T[]): T[] {
     return a.due_date < b.due_date ? -1 : 1;
   });
 }
+
+// The user's calendar date in Lithuania, for isOverdue. The server runs in UTC, so
+// near midnight its own date would be a day off.
+const vilniusDate = new Intl.DateTimeFormat("en-CA", {
+  timeZone: "Europe/Vilnius",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+});
+
+export function todayInVilnius(now: Date = new Date()): string {
+  return vilniusDate.format(now); // en-CA formats as YYYY-MM-DD
+}

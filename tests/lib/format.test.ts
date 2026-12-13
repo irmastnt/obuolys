@@ -5,8 +5,8 @@ import { formatEuro } from "@/lib/format";
 const NBSP = " ";
 
 describe("formatEuro", () => {
-  it("rašo € prieš sumą ir grupuoja tūkstančius kaip lt-LT (2400 → €2 400)", () => {
-    expect(formatEuro(2400)).toBe(`€2${NBSP}400`);
+  it("rašo € po sumos ir grupuoja tūkstančius kaip lt-LT (2400 → 2 400 €)", () => {
+    expect(formatEuro(2400)).toBe(`2${NBSP}400${NBSP}€`);
   });
 
   it("naudoja būtent nepertraukiamąjį tarpą, kad suma nelūžtų į dvi eilutes", () => {
@@ -15,15 +15,15 @@ describe("formatEuro", () => {
   });
 
   it("nulį rodo be dešimtųjų", () => {
-    expect(formatEuro(0)).toBe("€0");
+    expect(formatEuro(0)).toBe(`0${NBSP}€`);
   });
 
   it("sveikas sumas rodo be dešimtųjų", () => {
-    expect(formatEuro(999)).toBe("€999");
+    expect(formatEuro(999)).toBe(`999${NBSP}€`);
   });
 
   it("trupmenines sumas rodo su dviem skaitmenimis po kablelio", () => {
-    expect(formatEuro(1234567.89)).toBe(`€1${NBSP}234${NBSP}567,89`);
-    expect(formatEuro(2400.5)).toBe(`€2${NBSP}400,50`);
+    expect(formatEuro(1234567.89)).toBe(`1${NBSP}234${NBSP}567,89${NBSP}€`);
+    expect(formatEuro(2400.5)).toBe(`2${NBSP}400,50${NBSP}€`);
   });
 });

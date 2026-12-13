@@ -44,16 +44,19 @@ async function createDeal(page: Page, fields: { title: string; amount: string })
 const column = (page: Page, label: string) => page.getByRole("region", { name: label });
 const card = (page: Page, title: string) => page.getByTestId(/^deal-/).filter({ hasText: title });
 
-// dnd-kit listens to pointer events and starts a mouse drag only after the button is held
-// ~200 ms without moving, so: press on the card, wait, then travel to the column.
+// dnd-kit starts a mouse drag after a 200 ms hold OR a 5 px move, but aborts if the pointer moves
+// more than 10 px before the hold timer fires (it fires late under CPU load). So: press, nudge 6 px
+// (activates by distance, stays within tolerance), then travel to the column.
 async function dragTo(page: Page, source: Locator, target: Locator) {
+  // A closing dialog's backdrop still covers the board and would swallow the press.
+  await expect(page.getByRole("dialog")).toBeHidden();
   const from = await source.getByRole("paragraph").first().boundingBox();
   const to = await target.boundingBox();
   if (!from || !to) throw new Error("Kortelė arba stulpelis nematomi");
   await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
   await page.mouse.down();
   await page.waitForTimeout(300);
-  await page.mouse.move(from.x + from.width / 2 + 10, from.y + from.height / 2 + 10, { steps: 5 });
+  await page.mouse.move(from.x + from.width / 2 + 6, from.y + from.height / 2, { steps: 2 });
   await page.mouse.move(to.x + to.width / 2, to.y + to.height / 2, { steps: 20 });
   // Let dnd-kit register the column under the pointer before dropping.
   await page.waitForTimeout(300);
@@ -86,14 +89,14 @@ test("sandoris: kūrimas su kontaktu, vilkimas, filtras, redagavimas, trynimas",
   await expect(page.getByText("Sandoris sukurtas.")).toBeVisible();
   const website = card(page, "Svetainė");
   await expect(website).toContainText("Jonas · UAB Ąžuolas");
-  // "€2 400": € first, thousands split by a non-breaking space (lt-LT).
-  await expect(website).toContainText("€2 400");
+  // "2 400 €": € after the amount; thousands and € split by non-breaking spaces (lt-LT).
+  await expect(website).toContainText("2\u00a0400\u00a0€");
 
   // 3. A second deal with only a company; the amount uses a Lithuanian comma.
   await createDeal(page, { title: "Logotipas", amount: "150,5" });
   await choose(page, "Įmonė", "UAB Kriaušė");
   await page.getByRole("button", { name: "Išsaugoti" }).click();
-  await expect(card(page, "Logotipas")).toContainText("€150,50");
+  await expect(card(page, "Logotipas")).toContainText("150,50\u00a0€");
   await expect(column(page, "Naujas").getByRole("heading")).toHaveText("Naujas (2)");
 
   // 4. Drag to „Derybos“; the move is saved and survives a reload.

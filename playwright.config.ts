@@ -19,7 +19,9 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: process.env.CI ? "npm run build && npm run start" : "npm run dev",
+    // Always the production build: `next dev` on the WSL-mounted D: drive sometimes serves half-written
+    // JS chunks under parallel load ("Unexpected end of input"), so pages never hydrate. Slower start, stable runs.
+    command: "npm run build && npm run start",
     url: "http://localhost:3000",
     reuseExistingServer: !process.env.CI,
     timeout: 180_000,

@@ -1,5 +1,6 @@
-// "€2 400" kaip dizaine: € prieš sumą (lt-LT standartas būtų "2 400,00 €"),
-// o skaičius formatuojamas lt-LT — tūkstančius skiria nepertraukiamasis tarpas (U+00A0).
+// Lithuanian convention (decided by the user 2026-12-13): "2 400 €", "150,50 €" — the € sign
+// after the amount. Thousands and the € sign are split by a no-break space (U+00A0), so an
+// amount never breaks across lines. Whole amounts have no decimals, others always two.
 const whole = new Intl.NumberFormat("lt-LT", { maximumFractionDigits: 0 });
 const cents = new Intl.NumberFormat("lt-LT", {
   minimumFractionDigits: 2,
@@ -8,5 +9,5 @@ const cents = new Intl.NumberFormat("lt-LT", {
 
 export function formatEuro(amount: number): string {
   const formatter = Number.isInteger(amount) ? whole : cents;
-  return `€${formatter.format(amount)}`;
+  return `${formatter.format(amount)}\u00a0€`;
 }

@@ -1,0 +1,28 @@
+import type { Metadata } from "next";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { signIn } from "../actions";
+import { AuthForm } from "../auth-form";
+
+export const metadata: Metadata = { title: "Prisijungimas | Mini CRM" };
+
+export default function LoginPage() {
+  return (
+    <Card className="w-full max-w-sm">
+      <CardHeader>
+        <CardTitle className="text-xl">Prisijungimas</CardTitle>
+        <CardDescription>Įveskite el. pašto adresą ir slaptažodį.</CardDescription>
+      </CardHeader>
+      <CardContent>
+        <AuthForm
+          action={signIn}
+          submitLabel="Prisijungti"
+          pendingLabel="Jungiamasi…"
+          autoCompleteMode="current-password"
+          switchText="Neturite paskyros?"
+          switchLinkLabel="Užsiregistruokite"
+          switchHref="/signup"
+        />
+      </CardContent>
+    </Card>
+  );
+}

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { Toaster } from "@/components/ui/sonner";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -13,9 +14,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Advanced Vibe Coding Starter",
-  description:
-    "Patikrintas Next.js 16.2+ ir React 19 starter kit su CI, testais ir AI powerpack",
+  title: "Mini CRM",
+  description: "Paprasta kontaktų, įmonių, sandorių ir užduočių valdymo sistema",
 };
 
 export default function RootLayout({
@@ -28,7 +28,10 @@ export default function RootLayout({
       lang="lt"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">
+        {children}
+        <Toaster />
+      </body>
     </html>
   );
 }

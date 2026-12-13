@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { STAGE_VALUES } from "@/lib/deals";
 
-// numeric(12,2): daugiausia 10 skaitmenų prieš kablelį.
+// numeric(12,2): at most 10 digits before the decimal point.
 const MAX_AMOUNT = 9999999999.99;
 
 function blankToNull(value: unknown) {
@@ -11,7 +11,7 @@ function blankToNull(value: unknown) {
   return trimmed === "" ? null : trimmed;
 }
 
-// Vartotojas gali rašyti kablelį ("12,50") — paverčiame tašku.
+// Users may type a decimal comma ("12,50"); convert it to a dot.
 function normalizeAmount(value: unknown) {
   const v = blankToNull(value);
   return typeof v === "string" ? v.replace(",", ".") : v;
@@ -44,7 +44,7 @@ export const dealSchema = z
     contact_id: optionalId("Netinkamas kontaktas"),
     company_id: optionalId("Netinkama įmonė"),
   })
-  // Dizainas 6.1: sandoris turi kontaktą, įmonę arba abu.
+  // Design 6.1: a deal has a contact, a company or both.
   .refine((d) => d.contact_id !== null || d.company_id !== null, {
     error: "Pasirinkite kontaktą, įmonę arba abu",
     path: ["contact_id"],
