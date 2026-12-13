@@ -17,7 +17,7 @@
     "lint_cmd": "npm run lint",
     "test_cmd": "npx vitest run",
     "format_cmd": "",
-    "typecheck_cmd": "",
+    "typecheck_cmd": "npx tsc --noEmit",
     "types_regen_cmd": "npm run db:types",
     "dev_cmd": "npm run dev",
     "dev_url": "http://localhost:3000",
