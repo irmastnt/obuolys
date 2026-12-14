@@ -1,7 +1,7 @@
 ---
 type: index
 created: 2026-04-25
-updated: 2026-12-13
+updated: 2026-12-14
 ---
 
 # Wiki · Puslapių katalogas
@@ -18,7 +18,7 @@ updated: 2026-12-13
 
 - [[wiki/concepts/pow-workflow]] - POW darbo eiga: AGENTS.md adapteris, commit patikra, drift
 - [[wiki/concepts/mini-crm]] - mini CRM: būsena, gryna logika, sprendimai kode
-- [[wiki/concepts/zinomos-problemos]] - žinomi spąstai: commit patikra, E2E, DB trigeriai, Vitest
+- [[wiki/concepts/zinomos-problemos]] - žinomi spąstai: commit patikra, E2E, DB trigeriai, Vitest, CI
 
 ## Sources (išoriniai šaltiniai)
 

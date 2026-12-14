@@ -1,8 +1,9 @@
 ---
 type: concept
 created: 2026-12-12
-updated: 2026-12-13
+updated: 2026-12-14
 sources:
+  - .github/workflows/ci.yml
   - supabase/migrations/20261213183150_activities_triggers.sql
   - .claude/hooks/pre-commit.sh
   - .claude/settings.json
@@ -134,3 +135,19 @@ Bendras kontekstas: [[wiki/concepts/pow-workflow]], [[wiki/entities/obuolys-vibe
 - **Priežastis:** veiklos istorija kartoja užrašų ir užduočių tekstą („Užrašas: …“, „Užduotis „…““).
 - **Ką daryti:** eilutes ieškoti tik savo skiltyje - `section` su antrašte „Užrašai“ / „Užduotys“
   (`tests/e2e/notes-tasks.spec.ts` `noteRow()`, `taskRow()`); istorijos skiltis - `region` „Veiklos istorija“.
+
+## CI (GitHub Actions) (2026-12-14)
+
+### `supabase start` CI'e: „failed to bind host port 0.0.0.0:54324/tcp: address already in use“
+- **Simptomas:** darbas „Test (Playwright smoke)“ krenta dar prieš testus, ant `supabase_inbucket_*` (Mailpit)
+  konteinerio; tame pačiame paleidime „E2E + RLS“ su tais pačiais žingsniais praeina. Kartojosi 2 kartus iš eilės.
+- **Priežastis:** prievadą 54324 GitHub kompiuteryje jau kažkas laiko; kas - nenustatyta. Atsitiktinių išeinančių
+  prievadų intervalo perkėlimas (`sysctl net.ipv4.ip_local_port_range`) nepadėjo, tai ne ta priežastis.
+- **Ką daryti:** CI Supabase leisti be Mailpit - `npx supabase start -x mailpit` (laiškų nereikia, el. pašto
+  patvirtinimas išjungtas). Prieš startą `ci.yml` išrašo `ss -ltnp` Supabase prievadams - jei vėl strigs, žurnale
+  matysis, kas užėmė prievadą.
+
+### Raudonas CI be ekrano nuotraukų
+- **Priežastis:** jei krenta paruošimo žingsnis (pvz. `supabase start`), testai nepasileidžia ir `test-results/` nėra;
+  įkėlimas parašo „No files were found“. Tai ne įkėlimo klaida - žiūrėti nukritusio žingsnio žurnalą
+  (`gh run view <id> --log-failed`).

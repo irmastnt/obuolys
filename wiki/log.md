@@ -194,3 +194,18 @@ pigiau sutvarkyti rodymą programoje. `.env.example` Claude redaguoti negali - �
 
 **Naujos įžvalgos:** nuotraukos ataskaitai pagavo tai, ko E2E nemato - 390 px pločio puslapis išlenda į šoną.
 Patikrų įrodymai (`po-verify.sh status`) pasenę: po `d45146f` pilnas rinkinys nepaleistas.
+
+## 2026-12-14 - manual
+
+**Šaltinis:** commit'ai `f4eaa97`, `72cd245` ir šis (CI Supabase be Mailpit); `.github/workflows/ci.yml`,
+`tests/e2e/smoke.spec.ts`
+**Veiksmas:** CI papildytas darbu „Test (Playwright smoke)“ (registracija → atsijungimas → prisijungimas → kontaktas),
+`node_modules` talpykla visuose darbuose, `test-results/` artefaktas nesėkmės atveju; vitest darbas pervadintas į
+„Unit (vitest)“. Smoke darbas du kartus krito ant `supabase start` (užimtas prievadas 54324) - CI Supabase dabar be Mailpit.
+**Paveikti puslapiai:**
+- [[wiki/concepts/zinomos-problemos]] (nauja skiltis „CI (GitHub Actions)“)
+- [[wiki/index.md]] (aprašymas)
+
+**Naujos įžvalgos:** `node_modules` talpykla veikia - su ja lint ir tsc darbai ~20 s vietoj ~1 min. Pirmoji prievado
+hipotezė (atsitiktiniai prievadai) nepasitvirtino; tikra priežastis nežinoma, todėl CI paliktas diagnostinis `ss` išrašas.
+

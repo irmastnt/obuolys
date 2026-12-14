@@ -99,10 +99,10 @@ jobs:
           key: node-modules-${{ runner.os }}-node${{ env.NODE_VERSION }}-${{ hashFiles('package-lock.json') }}
       - if: steps.deps.outputs.cache-hit != 'true'
         run: npm ci
-      # Random outgoing ports (default 32768-60999) can grab Supabase's 54321-54324 and break `supabase start`.
-      - name: Keep random ports away from Supabase ports
-        run: sudo sysctl -w net.ipv4.ip_local_port_range="60000 65000"
-      - run: npx supabase start
+      - name: Show what already listens on Supabase ports
+        run: sudo ss -ltnp | grep -E ':5432[0-9]' || echo "Supabase ports are free"
+      # Mailpit (port 54324) is not needed: e-mail confirmation is off. On the runner that port was taken.
+      - run: npx supabase start -x mailpit
       - name: Export public Supabase env (only URL + publishable key)
         run: |
           eval "$(npx supabase status -o env)"
@@ -139,10 +139,10 @@ jobs:
           key: node-modules-${{ runner.os }}-node${{ env.NODE_VERSION }}-${{ hashFiles('package-lock.json') }}
       - if: steps.deps.outputs.cache-hit != 'true'
         run: npm ci
-      # Random outgoing ports (default 32768-60999) can grab Supabase's 54321-54324 and break `supabase start`.
-      - name: Keep random ports away from Supabase ports
-        run: sudo sysctl -w net.ipv4.ip_local_port_range="60000 65000"
-      - run: npx supabase start
+      - name: Show what already listens on Supabase ports
+        run: sudo ss -ltnp | grep -E ':5432[0-9]' || echo "Supabase ports are free"
+      # Mailpit (port 54324) is not needed: e-mail confirmation is off. On the runner that port was taken.
+      - run: npx supabase start -x mailpit
       - name: Export public Supabase env (only URL + publishable key)
         run: |
           eval "$(npx supabase status -o env)"
