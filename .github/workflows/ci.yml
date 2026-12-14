@@ -99,6 +99,9 @@ jobs:
           key: node-modules-${{ runner.os }}-node${{ env.NODE_VERSION }}-${{ hashFiles('package-lock.json') }}
       - if: steps.deps.outputs.cache-hit != 'true'
         run: npm ci
+      # Random outgoing ports (default 32768-60999) can grab Supabase's 54321-54324 and break `supabase start`.
+      - name: Keep random ports away from Supabase ports
+        run: sudo sysctl -w net.ipv4.ip_local_port_range="60000 65000"
       - run: npx supabase start
       - name: Export public Supabase env (only URL + publishable key)
         run: |
@@ -136,6 +139,9 @@ jobs:
           key: node-modules-${{ runner.os }}-node${{ env.NODE_VERSION }}-${{ hashFiles('package-lock.json') }}
       - if: steps.deps.outputs.cache-hit != 'true'
         run: npm ci
+      # Random outgoing ports (default 32768-60999) can grab Supabase's 54321-54324 and break `supabase start`.
+      - name: Keep random ports away from Supabase ports
+        run: sudo sysctl -w net.ipv4.ip_local_port_range="60000 65000"
       - run: npx supabase start
       - name: Export public Supabase env (only URL + publishable key)
         run: |
