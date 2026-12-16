@@ -225,3 +225,18 @@ hipotezė (atsitiktiniai prievadai) nepasitvirtino; tikra priežastis nežinoma,
 **Naujos įžvalgos:** `package.json` `engines.node` Vercel'yje turi pirmenybę prieš projekto nustatymą - Node versija
 valdoma iš repo. Patikros su Node 26 žalios (lint, tsc, vitest, build); `vitest` 5 diegimas be konflikto patikrintas
 tik `--dry-run`, patys testai su `vitest` 5 dar nepaleisti.
+
+## 2026-12-16 - prd
+
+**Šaltinis:** `docs/requirements/REQ-2026-12-16-001-pamirsau-slaptazodi.md`,
+`docs/requirements/brainstorms/BRAINSTORM-2026-12-16-pamirsau-slaptazodi.md`
+**Veiksmas:** suplanuotas slaptažodžio atkūrimas per nuorodą laiške (grill-me interviu, 4 vartotojo sprendimai);
+sukurtas placeholder concept ir glosarijaus terminas „Slaptažodžio atkūrimas“.
+**Paveikti puslapiai:**
+- [[wiki/concepts/slaptazodzio-atkurimas]] (naujas)
+- [[wiki/concepts/mini-crm]] (nuoroda „Susiję“)
+- `wiki/index.md` (naujas įrašas)
+
+**Naujos įžvalgos:** `PUBLIC_PATHS` prisijungusį nukreipia į `/deals`, todėl `/reset-password` turi likti saugomas,
+o `/auth/confirm` reikia trečios „visada atviros“ kategorijos. Supabase dažnio riba taikoma tik egzistuojančiam
+adresui - atskiras klaidos tekstas išduotų paskyrą. Lokaliai `rate_limit.email_sent` = 2/val. gali trukdyti E2E.

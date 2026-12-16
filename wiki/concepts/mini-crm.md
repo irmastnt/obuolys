@@ -115,3 +115,4 @@ užduotys, veiklos istorija. Kiekvienas vartotojas mato tik savo duomenis (RLS).
 ## Susiję
 
 - [[wiki/concepts/zinomos-problemos]] - spąstai (Vitest, commit patikra).
+- [[wiki/concepts/slaptazodzio-atkurimas]] - suplanuotas slaptažodžio atkūrimas (REQ-2026-12-16-001).
