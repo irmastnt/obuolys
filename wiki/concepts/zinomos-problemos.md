@@ -151,3 +151,18 @@ Bendras kontekstas: [[wiki/concepts/pow-workflow]], [[wiki/entities/obuolys-vibe
 - **Priežastis:** jei krenta paruošimo žingsnis (pvz. `supabase start`), testai nepasileidžia ir `test-results/` nėra;
   įkėlimas parašo „No files were found“. Tai ne įkėlimo klaida - žiūrėti nukritusio žingsnio žurnalą
   (`gh run view <id> --log-failed`).
+
+## Prisijungimas internete (Vercel + Supabase) (2026-12-16)
+
+### Lokaliai po registracijos įleidžia, produkcijoje - ne
+- **Priežastis:** lokaliai el. pašto patvirtinimas išjungtas (`supabase/config.jsonc`), internetiniame Supabase
+  projekte - įjungtas pagal nutylėjimą. `signUp` negrąžina sesijos, prisijungimas krenta su `email_not_confirmed`.
+- **Ką daryti:** registracija be sesijos nukreipia į `/login?registered=1` („laiškas išsiųstas“), `email_not_confirmed`
+  turi savo LT tekstą (`lib/auth/errors.ts`). Supabase Auth → URL Configuration: Site URL ir Redirect URLs turi būti
+  Vercel adresas, kitaip laiško nuoroda veda į `localhost`. Įmontuotas Supabase paštas - tik keli laiškai per valandą.
+
+### E2E testai „nemato“ naujo kodo
+- **Priežastis:** `playwright.config.ts` turi `reuseExistingServer` - jei `localhost:3000` jau veikia senas
+  `next start`, testai eina prieš seną build'ą.
+- **Ką daryti:** patikrinti `ss -ltnp | grep 3000`; svetimo proceso nežudyti, o paleisti savo `npx next start -p 3100`
+  ir `PLAYWRIGHT_BASE_URL=http://localhost:3100 npx playwright test ...`.

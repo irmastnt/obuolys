@@ -2,6 +2,7 @@
 const WRONG_CREDENTIALS = "Neteisingas el. pašto adresas arba slaptažodis.";
 const EMAIL_TAKEN = "Šis el. pašto adresas jau užregistruotas.";
 const SHORT_PASSWORD = "Slaptažodis per trumpas. Jis turi būti bent 6 simbolių ilgio.";
+const UNCONFIRMED = "El. pašto adresas dar nepatvirtintas. Paspauskite nuorodą laiške ir prisijunkite.";
 const GENERIC = "Įvyko klaida. Bandykite dar kartą.";
 
 const BY_CODE: Record<string, string> = {
@@ -9,12 +10,14 @@ const BY_CODE: Record<string, string> = {
   user_already_exists: EMAIL_TAKEN,
   email_exists: EMAIL_TAKEN,
   weak_password: SHORT_PASSWORD,
+  email_not_confirmed: UNCONFIRMED,
 };
 
 // Fallback for errors without a code (older Auth servers).
 const BY_MESSAGE: Record<string, string> = {
   "Invalid login credentials": WRONG_CREDENTIALS,
   "User already registered": EMAIL_TAKEN,
+  "Email not confirmed": UNCONFIRMED,
 };
 
 export function authErrorMessage(error: { code?: string; message?: string }): string {

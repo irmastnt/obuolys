@@ -5,7 +5,16 @@ import { AuthForm } from "../auth-form";
 
 export const metadata: Metadata = { title: "Prisijungimas | Mini CRM" };
 
-export default function LoginPage() {
+const CONFIRM_EMAIL =
+  "Paskyra sukurta. Patvirtinimo laiškas išsiųstas jūsų el. pašto adresu. Paspauskite nuorodą laiške ir prisijunkite.";
+
+type LoginPageProps = {
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
+};
+
+export default async function LoginPage({ searchParams }: LoginPageProps) {
+  const registered = (await searchParams).registered === "1";
+
   return (
     <Card className="w-full max-w-sm">
       <CardHeader>
@@ -21,6 +30,7 @@ export default function LoginPage() {
           switchText="Neturite paskyros?"
           switchLinkLabel="Užsiregistruokite"
           switchHref="/signup"
+          initialMessage={registered ? CONFIRM_EMAIL : undefined}
         />
       </CardContent>
     </Card>

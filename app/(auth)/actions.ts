@@ -9,8 +9,6 @@ import { authSchema, type AuthInput } from "@/lib/validation/auth";
 // error: shown in red; message: neutral information (e.g. confirm your email).
 export type AuthState = { error?: string; message?: string };
 
-const CONFIRM_EMAIL = "Paskyra sukurta. Patvirtinkite el. pašto adresą ir prisijunkite.";
-
 function parseForm(formData: FormData): { data: AuthInput } | { error: string } {
   const parsed = authSchema.safeParse({
     email: formData.get("email"),
@@ -38,8 +36,8 @@ export async function signUp(_prev: AuthState, formData: FormData): Promise<Auth
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signUp(input.data);
   if (error) return { error: authErrorMessage(error) };
-  // With email confirmation enabled Supabase returns no session yet.
-  if (!data.session) return { message: CONFIRM_EMAIL };
+  // With email confirmation enabled Supabase returns no session yet: the login page asks to confirm it.
+  if (!data.session) redirect(`${LOGIN_PATH}?registered=1`);
 
   redirect(HOME_PATH);
 }

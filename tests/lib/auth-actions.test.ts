@@ -44,8 +44,13 @@ describe("signIn", () => {
 
   it("signs in with trimmed email and redirects to /deals", async () => {
     auth.signInWithPassword.mockResolvedValue({ error: null });
-    await expect(signIn({}, form(" jonas@example.com ", "abcdef"))).rejects.toThrow("REDIRECT:/deals");
-    expect(auth.signInWithPassword).toHaveBeenCalledWith({ email: "jonas@example.com", password: "abcdef" });
+    await expect(signIn({}, form(" jonas@example.com ", "abcdef"))).rejects.toThrow(
+      "REDIRECT:/deals",
+    );
+    expect(auth.signInWithPassword).toHaveBeenCalledWith({
+      email: "jonas@example.com",
+      password: "abcdef",
+    });
   });
 });
 
@@ -57,22 +62,26 @@ describe("signUp", () => {
   });
 
   it("returns the Lithuanian text for a taken email", async () => {
-    auth.signUp.mockResolvedValue({ data: { session: null }, error: { code: "user_already_exists" } });
+    auth.signUp.mockResolvedValue({
+      data: { session: null },
+      error: { code: "user_already_exists" },
+    });
     const state = await signUp({}, form("jonas@example.com", "abcdef"));
     expect(state.error).toBe("Šis el. pašto adresas jau užregistruotas.");
   });
 
-  it("asks to confirm the email when no session is returned", async () => {
+  it("sends the user to the login page when the email must be confirmed first", async () => {
     auth.signUp.mockResolvedValue({ data: { session: null }, error: null });
-    const state = await signUp({}, form("jonas@example.com", "abcdef"));
-    expect(state.error).toBeUndefined();
-    expect(state.message).toBe("Paskyra sukurta. Patvirtinkite el. pašto adresą ir prisijunkite.");
-    expect(redirect).not.toHaveBeenCalled();
+    await expect(signUp({}, form("jonas@example.com", "abcdef"))).rejects.toThrow(
+      "REDIRECT:/login?registered=1",
+    );
   });
 
   it("redirects to /deals when the account is created with a session", async () => {
     auth.signUp.mockResolvedValue({ data: { session: { access_token: "t" } }, error: null });
-    await expect(signUp({}, form("jonas@example.com", "abcdef"))).rejects.toThrow("REDIRECT:/deals");
+    await expect(signUp({}, form("jonas@example.com", "abcdef"))).rejects.toThrow(
+      "REDIRECT:/deals",
+    );
   });
 });
 

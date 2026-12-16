@@ -15,10 +15,12 @@ type AuthFormProps = {
   switchText: string;
   switchLinkLabel: string;
   switchHref: string;
+  // Shown before the first submit, e.g. "confirm your email" after sign-up.
+  initialMessage?: string;
 };
 
 export function AuthForm(props: AuthFormProps) {
-  const [state, formAction, pending] = useActionState(props.action, {});
+  const [state, formAction, pending] = useActionState(props.action, { message: props.initialMessage });
 
   return (
     // noValidate: browser messages would be in English; the server returns Lithuanian ones.

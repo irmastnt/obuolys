@@ -20,6 +20,15 @@ test("registracija nukreipia į /deals", async ({ page }) => {
   await expect(page.getByRole("navigation", { name: "Pagrindinis meniu" })).toBeVisible();
 });
 
+test("po registracijos su el. pašto patvirtinimu prisijungimo puslapis praneša apie išsiųstą laišką", async ({
+  page,
+}) => {
+  await page.goto("/login?registered=1");
+  await expect(page.getByRole("status")).toHaveText(/Patvirtinimo laiškas išsiųstas/);
+  await page.goto("/login");
+  await expect(page.getByRole("status")).toHaveCount(0);
+});
+
 test("neprisijungęs lankytojas iš /contacts nukreipiamas į /login", async ({ page }) => {
   await page.goto("/contacts");
   await expect(page).toHaveURL(/\/login$/);
