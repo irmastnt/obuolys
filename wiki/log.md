@@ -240,3 +240,13 @@ sukurtas placeholder concept ir glosarijaus terminas „Slaptažodžio atkūrima
 **Naujos įžvalgos:** `PUBLIC_PATHS` prisijungusį nukreipia į `/deals`, todėl `/reset-password` turi likti saugomas,
 o `/auth/confirm` reikia trečios „visada atviros“ kategorijos. Supabase dažnio riba taikoma tik egzistuojančiam
 adresui - atskiras klaidos tekstas išduotų paskyrą. Lokaliai `rate_limit.email_sent` = 2/val. gali trukdyti E2E.
+
+## 2026-12-16 - task-batch (planas)
+
+**Šaltinis:** `docs/tasks/tasks-REQ-2026-12-16-001-pamirsau-slaptazodi.md`
+**Veiksmas:** iš PRD sudarytos 6 užduotys su rizikos žymomis ir DoD; `po-lint tasks` - OK.
+**Paveikti puslapiai:**
+- [[wiki/concepts/slaptazodzio-atkurimas]] (užduočių struktūra, `redirect` už `try`)
+
+**Naujos įžvalgos:** E2E laiško scenarijus CI'e bus praleidžiamas (Mailpit išjungtas), tad laiško kelią tikrina tik
+lokalūs E2E; logiką dengia vienetiniai testai.
