@@ -187,6 +187,18 @@ Patikrinta WSL: `npm run build`, `lint`, `vitest` praeina; E2E testų dar nėra.
 
 ---
 
+## 2026-12-16 — Rankinis self-heal paleidimas pataisytas
+
+**Šaltiniai:** `.github/workflows/self-heal.yml`
+
+- Rankinis paleidimas nieko nedarė: darbo sąlyga tikrino `workflow_run` duomenis, kurių rankiniu būdu nėra.
+- Dabar paleidžiant nurodoma šaka; workflow pats randa naujausią tos šakos CI ir tęsia tik jei jis nepavyko (ne `main`).
+- Žurnalai imami iš nepavykusių darbų per `gh api .../jobs/<id>/logs` (artefaktuose jų nebuvo,
+  o `gh run view --log-failed` grąžino tuščią failą). Guard'ų žingsniui perduotas `ANTHROPIC_API_KEY`.
+- Automatinis paleidimas lieka išjungtas (žr. žemiau).
+
+---
+
 ## 2026-12-16 — Automatinis taisymas (self-heal) išjungtas
 
 **Šaltiniai:** `.github/workflows/self-heal.yml`, harness audit (E1, HA-1–HA-3)
