@@ -1,9 +1,10 @@
 ---
 type: entity
 created: 2026-12-11
-updated: 2026-12-13
+updated: 2026-12-16
 sources:
   - package.json
+  - .github/workflows/ci.yml
   - .po-config.json
   - git 122f481..acee923
 ---
@@ -15,6 +16,7 @@ kuriamas asmeninis mini CRM (`docs/requirements/REQ-2026-12-06-001-mini-crm.md`)
 
 ## Stack
 
+- **Node.js:** 26.x (`package.json` `engines`, CI ir Vercel; iki 2026-12-16 - 20).
 - **Framework:** Next.js `~16.2` (Turbopack), React `~19.2`, TypeScript.
 - **UI:** Tailwind CSS 4, shadcn komponentai `components/ui/` (`button`, `card`, `dialog`, `input`,
   `select` ir kt.), `sonner` pranešimams, `lucide-react` ikonoms.

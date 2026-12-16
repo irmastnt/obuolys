@@ -199,3 +199,15 @@ Patikrinta WSL: `npm run build`, `lint`, `vitest` praeina; E2E testų dar nėra.
   jei Claude nieko nepakeitė, `.self-heal/` žurnalai nepatenka į commit'ą, pašalintas perteklinis „perskaityk CLAUDE.md“.
 - Atmesta (kol kas): B (palikti ir sutvirtinti) - prieš įjungiant reikia: tik savos šakos, `persist-credentials: false`,
   `--allowedTools`, AI žingsnis be rašymo teisių, `main` šakos apsauga.
+
+---
+
+## 2026-12-16 — Node.js 20 → 26 (LTS)
+
+**Šaltiniai:** Vercel bandomosios versijos klaida (Dependabot `testing-a076fb229b`: `ERESOLVE`, `vitest@5.1.2`)
+
+- Projektas pereina prie Node 26: `package.json` `engines.node = "26.x"` (Vercel jį naudoja vietoj projekto
+  nustatymo), `@types/node ^26`, CI, `publish.yml` ir `self-heal.yml` - `26`.
+  Kodėl: `vitest` 5 ir `@testing-library/jest-dom` 8 reikalauja Node ≥ 22, Node 20 nebepalaikomas nuo 2026-04;
+  vietoje jau naudojamas Node 26.
+- Atmesta: Node 24 (vartotojas pasirinko 26 LTS); likti prie `vitest` 4 (konfliktas tik atidedamas).

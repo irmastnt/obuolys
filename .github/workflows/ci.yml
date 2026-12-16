@@ -11,7 +11,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  NODE_VERSION: "20"
+  NODE_VERSION: "26"
 
 # Every job restores node_modules from cache (key = OS + Node + package-lock.json) and runs `npm ci` only on a miss.
 jobs:

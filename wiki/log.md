@@ -209,3 +209,19 @@ Patikrų įrodymai (`po-verify.sh status`) pasenę: po `d45146f` pilnas rinkinys
 **Naujos įžvalgos:** `node_modules` talpykla veikia - su ja lint ir tsc darbai ~20 s vietoj ~1 min. Pirmoji prievado
 hipotezė (atsitiktiniai prievadai) nepasitvirtino; tikra priežastis nežinoma, todėl CI paliktas diagnostinis `ss` išrašas.
 
+## 2026-12-16 - manual
+
+**Šaltinis:** commit'ai `a59f02a`, `5027148`; neužcommit'intas Node 26 pakeitimas (`package.json`,
+`.github/workflows/{ci,publish,self-heal}.yml`, `docs/DECISIONS.md`)
+**Veiksmas:** registracija be sesijos → `/login?registered=1` su patvirtinimo pranešimu, `email_not_confirmed` LT tekstas;
+`self-heal.yml` tik rankinis paleidimas (sprendimas `docs/DECISIONS.md`); projektas perkeltas iš Node 20 į 26
+(`engines.node`, `@types/node ^26`, CI) dėl Dependabot `vitest` 5 atnaujinimo `ERESOLVE` Vercel'yje.
+**Paveikti puslapiai:**
+- [[wiki/concepts/zinomos-problemos]] (nauja skiltis „Bibliotekų atnaujinimai (Dependabot, Vercel)“)
+- [[wiki/concepts/mini-crm]] (registracijos srautas internete)
+- [[wiki/entities/obuolys-vibe]] (Node 26)
+- `wiki/index.md` (aprašymas)
+
+**Naujos įžvalgos:** `package.json` `engines.node` Vercel'yje turi pirmenybę prieš projekto nustatymą - Node versija
+valdoma iš repo. Patikros su Node 26 žalios (lint, tsc, vitest, build); `vitest` 5 diegimas be konflikto patikrintas
+tik `--dry-run`, patys testai su `vitest` 5 dar nepaleisti.

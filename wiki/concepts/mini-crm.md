@@ -1,8 +1,9 @@
 ---
 type: concept
 created: 2026-12-13
-updated: 2026-12-13
+updated: 2026-12-16
 sources:
+  - app/(auth)/login/page.tsx
   - supabase/migrations/20261213183150_activities_triggers.sql
   - components/activity/activity-list.tsx
   - docs/requirements/REQ-2026-12-06-001-mini-crm.md
@@ -87,6 +88,9 @@ užduotys, veiklos istorija. Kiekvienas vartotojas mato tik savo duomenis (RLS).
 - `dealSchema` reikalauja kontakto, įmonės arba abiejų. DB to netikrina: ištrynus kontaktą ir įmonę
   (`on delete set null`) DB taisyklė blokuotų trynimą.
 - `authenticated` teisės sumažintos iki select/insert/update/delete (be `TRUNCATE`, kuris apeina RLS).
+- Registracija be sesijos (internete įjungtas el. pašto patvirtinimas) nukreipia į `/login?registered=1`, kur
+  rodomas „Patvirtinimo laiškas išsiųstas…“ (`initialMessage` per `AuthForm`); `email_not_confirmed` turi LT tekstą
+  (commit'as `a59f02a`, 2026-12-16). Lokaliai patvirtinimas išjungtas, todėl ten iškart įleidžia į `/deals`.
 - Serveryje tapatybė tik per `getClaims()` (tikrina JWT parašą), niekada `getSession()`.
 - `signIn`/`signUp`/`signOut` nekviečia `requireUser()` (vartotojo dar nėra / sesija gali būti pasibaigusi);
   visi duomenų veiksmai 4-7 užduotyse - privalo.

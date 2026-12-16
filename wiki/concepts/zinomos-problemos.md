@@ -1,8 +1,9 @@
 ---
 type: concept
 created: 2026-12-12
-updated: 2026-12-14
+updated: 2026-12-16
 sources:
+  - package.json
   - .github/workflows/ci.yml
   - supabase/migrations/20261213183150_activities_triggers.sql
   - .claude/hooks/pre-commit.sh
@@ -166,3 +167,14 @@ Bendras kontekstas: [[wiki/concepts/pow-workflow]], [[wiki/entities/obuolys-vibe
   `next start`, testai eina prieš seną build'ą.
 - **Ką daryti:** patikrinti `ss -ltnp | grep 3000`; svetimo proceso nežudyti, o paleisti savo `npx next start -p 3100`
   ir `PLAYWRIGHT_BASE_URL=http://localhost:3100 npx playwright test ...`.
+
+## Bibliotekų atnaujinimai (Dependabot, Vercel) (2026-12-16)
+
+### Vercel bandomoji versija: `npm error ERESOLVE` (`vitest@5`, `@types/node`)
+- **Priežastis:** `vitest` 5 ir `@testing-library/jest-dom` 8 reikalauja Node ≥ 22 (`@types/node ^22 || >=24`),
+  o projektas buvo Node 20 (`@types/node ^20`). Dependabot keičia tik bibliotekas, ne Node versiją.
+- **Ką daryti:** projektas perkeltas į Node 26 - `package.json` `engines.node = "26.x"` (Vercel jį naudoja vietoj
+  projekto nustatymo), `@types/node ^26`, workflow'ai `26` (`docs/DECISIONS.md` 2026-12-16). Sena Dependabot šaka
+  pati nepasitaiso: po pakeitimo `main` šakoje PR'e parašyti komentarą `@dependabot rebase`.
+- **Patikrinti iš anksto:** `npm view <paketas>@<versija> engines peerDependencies` ir
+  `npm install --dry-run <paketai>` - parodo konfliktą nieko nekeičiant.
