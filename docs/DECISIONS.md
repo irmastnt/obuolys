@@ -184,3 +184,18 @@ Patikrinta WSL: `npm run build`, `lint`, `vitest` praeina; E2E testų dar nėra.
 - **Atidėta:** `DealForm` (57 eil.) ir `KanbanBoard` (51 eil.) neskaidomi - vos virš ribos; ilgi testai paliekami
   (vientisas scenarijus); CI padengimo slenkstis (`coverage.thresholds`) - atskiras sprendimas.
 - **E2E „visas kelias“** (`tests/e2e/full-flow.spec.ts`) etapą keičia per redagavimo dialogą; vilkimą tikrina `deals.spec.ts`.
+
+---
+
+## 2026-12-16 — Automatinis taisymas (self-heal) išjungtas
+
+**Šaltiniai:** `.github/workflows/self-heal.yml`, harness audit (E1, HA-1–HA-3)
+
+- Pasirinktas variantas A: workflow nebepasileidžia automatiškai po CI nesėkmės (`on: workflow_dispatch`).
+  Kodėl: Claude buvo leidžiamas be leidimų patikros (`--dangerously-skip-permissions`) su nepatikimais CI žurnalais,
+  `ANTHROPIC_API_KEY` ir rašymo teisėmis į repo; `workflow_run` veikia repo teisėmis net su svetimu kodu.
+  Be to, jis ieškojo `*.txt` žurnalų artefaktuose, todėl Claude beveik niekada ir nepaleisdavo.
+- Kartu pataisyta (HA-1–HA-3): Claude nebedaro commit'o (guard'ai tikrindavo tuščią pakeitimą), workflow sustoja,
+  jei Claude nieko nepakeitė, `.self-heal/` žurnalai nepatenka į commit'ą, pašalintas perteklinis „perskaityk CLAUDE.md“.
+- Atmesta (kol kas): B (palikti ir sutvirtinti) - prieš įjungiant reikia: tik savos šakos, `persist-credentials: false`,
+  `--allowedTools`, AI žingsnis be rašymo teisių, `main` šakos apsauga.

@@ -14,10 +14,14 @@
 
 name: self-heal
 
+# IŠJUNGTA (2026-12-16): automatinis paleidimas po CI nesėkmės pašalintas dėl saugumo rizikos
+# (žr. įspėjimą viršuje). Norint įjungti vėl - grąžinti:
+#   workflow_run:
+#     workflows: ["CI"]
+#     types: [completed]
+# ir prieš tai sutvirtinti (tik savos šakos, persist-credentials: false, --allowedTools, AI be rašymo teisių).
 on:
-  workflow_run:
-    workflows: ["CI"]
-    types: [completed]
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -95,16 +99,20 @@ jobs:
           \`\`\`
 
           UŽDUOTIS:
-          1. Perskaityk projekto CLAUDE.md (ypač Karpathy principus).
-          2. Perskaityk paveiktus failus.
-          3. Padaryk MINIMALŲ fix'ą (principas #3 — surgical changes).
-          4. Paleisk \`npm run build\` ir \`npm run lint\` — patvirtink, kad praeina.
-          5. Sukurk commit'ą su žinute "fix(self-heal): <problema>".
+          1. Perskaityk paveiktus failus.
+          2. Padaryk MINIMALŲ fix'ą (principas #3 — surgical changes).
+          3. Paleisk \`npm run build\` ir \`npm run lint\` — patvirtink, kad praeina.
+          4. Nedaryk commit'o - workflow jį padarys pats, kai praeis patikros.
 
-          JEI NEPAVYKSTA saugiai fix'inti — exit 1 (ne commit'ink nieko).
+          Jei saugiai pataisyti nepavyksta, nekeisk jokių failų ir paaiškink kodėl.
           EOF
 
           claude --print --dangerously-skip-permissions < .self-heal/prompt.md
+
+          if [ -z "$(git status --porcelain -- . ':!.self-heal')" ]; then
+            echo "Claude nepakeitė jokio failo - fix'o nėra."
+            exit 1
+          fi
 
       - name: Verify fix passes locally
         if: steps.classify.outputs.healable == 'yes'
@@ -116,7 +124,7 @@ jobs:
       - name: Run guard agents on the fix
         if: steps.classify.outputs.healable == 'yes'
         run: |
-          git add -A
+          git add -A -- . ':!.self-heal'
           bash .claude/hooks/pre-commit.sh
 
       - name: Push self-heal branch + open PR
@@ -133,6 +141,7 @@ jobs:
           git config user.email "self-heal@users.noreply.github.com"
           git config user.name "Self-Heal Bot"
           git checkout -b "$BRANCH"
+          git commit -m "fix(self-heal): ${FAIL_TYPE}"
           git push origin "$BRANCH"
 
           gh pr create \
