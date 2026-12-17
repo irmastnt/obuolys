@@ -5,7 +5,7 @@ updated: 2026-12-16
 sources:
   - docs/requirements/REQ-2026-12-16-001-pamirsau-slaptazodi.md
   - docs/requirements/brainstorms/BRAINSTORM-2026-12-16-pamirsau-slaptazodi.md
-  - docs/tasks/tasks-REQ-2026-12-16-001-pamirsau-slaptazodi.md
+  - docs/tasks/done/tasks-REQ-2026-12-16-001-pamirsau-slaptazodi.md
   - app/(auth)/actions.ts
   - app/(auth)/auth/confirm/page.tsx
   - app/(auth)/reset-password/page.tsx
@@ -16,7 +16,7 @@ sources:
 # Slaptažodžio atkūrimas („Pamiršau slaptažodį“)
 
 **Būsena (2026-12-16): įgyvendinta, visos 6 užduotys su DoD (žr. „Įgyvendinimas“ apačioje).** PRD: `docs/requirements/REQ-2026-12-16-001-pamirsau-slaptazodi.md`;
-užduotys: `docs/tasks/tasks-REQ-2026-12-16-001-pamirsau-slaptazodi.md`.
+užduotys: `docs/tasks/done/tasks-REQ-2026-12-16-001-pamirsau-slaptazodi.md`.
 
 **Slaptažodžio atkūrimas** - neprisijungęs vartotojas per laišką el. paštu nusistato naują slaptažodį.
 _Vengti_: „slaptažodžio resetas“, „password reset“.

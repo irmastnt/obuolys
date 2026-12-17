@@ -229,7 +229,7 @@ Patikrinta WSL: `npm run build`, `lint`, `vitest` praeina; E2E testų dar nėra.
 ## 2026-12-16 — Slaptažodžio atkūrimas („Pamiršau slaptažodį“)
 
 **Šaltiniai:** `docs/requirements/REQ-2026-12-16-001-pamirsau-slaptazodi.md`,
-`docs/tasks/tasks-REQ-2026-12-16-001-pamirsau-slaptazodi.md`
+`docs/tasks/done/tasks-REQ-2026-12-16-001-pamirsau-slaptazodi.md`
 
 - Laiško nuoroda su `token_hash` (`/auth/confirm?token_hash=…&type=recovery`), ne PKCE `?code=`.
   Kodėl: veikia ir kitoje naršyklėje ar įrenginyje (dažnai laiškas atidaromas telefone). Kaina - laiško šabloną

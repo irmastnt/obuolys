@@ -243,7 +243,7 @@ adresui - atskiras klaidos tekstas išduotų paskyrą. Lokaliai `rate_limit.emai
 
 ## 2026-12-16 - task-batch (planas)
 
-**Šaltinis:** `docs/tasks/tasks-REQ-2026-12-16-001-pamirsau-slaptazodi.md`
+**Šaltinis:** `docs/tasks/done/tasks-REQ-2026-12-16-001-pamirsau-slaptazodi.md`
 **Veiksmas:** iš PRD sudarytos 6 užduotys su rizikos žymomis ir DoD; `po-lint tasks` - OK.
 **Paveikti puslapiai:**
 - [[wiki/concepts/slaptazodzio-atkurimas]] (užduočių struktūra, `redirect` už `try`)
@@ -253,7 +253,7 @@ lokalūs E2E; logiką dengia vienetiniai testai.
 
 ## 2026-12-16 - task-batch (įgyvendinta)
 
-**Šaltinis:** `docs/tasks/tasks-REQ-2026-12-16-001-pamirsau-slaptazodi.md` (užduotys 1-6, neįkomituota šaka `side`)
+**Šaltinis:** `docs/tasks/done/tasks-REQ-2026-12-16-001-pamirsau-slaptazodi.md` (užduotys 1-6, neįkomituota šaka `side`)
 **Veiksmas:** įgyvendintas slaptažodžio atkūrimas: `/forgot-password`, `/auth/confirm` (puslapis su „Tęsti“),
 `/reset-password`, `NoticeToast`, LT laiško šablonas, E2E su Mailpit; `AGENTS.md` 2.4 ir `docs/DECISIONS.md` atnaujinti.
 **Paveikti puslapiai:**

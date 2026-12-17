@@ -101,5 +101,5 @@ slaptažodis netinka, naujas tinka. Tą pačią laiško nuorodą paspaudus antr�
 ## Jei kas negerai
 
 Pasakyk agentui: „atšauk slaptažodžio atkūrimo pakeitimus“. Darbas dar neįkomituotas (šaka `side`); jį sudaro failai,
-išvardyti `docs/tasks/tasks-REQ-2026-12-16-001-pamirsau-slaptazodi.md` skiltyje „Relevant Files“, ir
+išvardyti `docs/tasks/done/tasks-REQ-2026-12-16-001-pamirsau-slaptazodi.md` skiltyje „Relevant Files“, ir
 `supabase/config.jsonc` laiško šablono nustatymai.
