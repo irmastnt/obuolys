@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import { FORGOT_PATH } from "@/lib/auth/routes";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { signIn } from "../actions";
 import { AuthForm } from "../auth-form";
@@ -32,6 +34,14 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
           switchHref="/signup"
           initialMessage={registered ? CONFIRM_EMAIL : undefined}
         />
+        <p className="mt-4 text-center text-sm">
+          <Link
+            href={FORGOT_PATH}
+            className="text-muted-foreground hover:text-foreground underline underline-offset-4"
+          >
+            Pamiršote slaptažodį?
+          </Link>
+        </p>
       </CardContent>
     </Card>
   );

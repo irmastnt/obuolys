@@ -10,6 +10,8 @@ sources:
   - .claude/settings.json
   - .po-config.json
   - tests/e2e/deals.spec.ts
+  - tests/e2e/password-reset.spec.ts
+  - supabase/templates/recovery.html
 ---
 
 # Žinomos problemos ir jų sprendimai
@@ -178,3 +180,32 @@ Bendras kontekstas: [[wiki/concepts/pow-workflow]], [[wiki/entities/obuolys-vibe
   pati nepasitaiso: po pakeitimo `main` šakoje PR'e parašyti komentarą `@dependabot rebase`.
 - **Patikrinti iš anksto:** `npm view <paketas>@<versija> engines peerDependencies` ir
   `npm install --dry-run <paketai>` - parodo konfliktą nieko nekeičiant.
+
+## Slaptažodžio atkūrimas (2026-12-16)
+
+### 👤 Produkcijoje laiškas angliškas, o nuoroda „nieko nedaro“
+- **Priežastis:** `supabase/templates/recovery.html` ir `config.jsonc` `auth.email.template` galioja tik vietiniam
+  Supabase. Internetiniame projekte lieka standartinis šablonas su `{{ .ConfirmationURL }}`, kuris neveda į
+  `/auth/confirm?token_hash=…`.
+- **Ką daryti:** 👤 Supabase valdymo puslapyje Authentication → Emails → „Reset password“: antraštė
+  „Slaptažodžio atkūrimas – Mini CRM“, turinys - `supabase/templates/recovery.html`. Site URL - Vercel adresas.
+
+### Lokaliai laiškų riba (`email_sent: 2`) netrukdo
+- **Faktas:** `rate_limit.email_sent` taikomas tik su išoriniu SMTP; su Mailpit per valandą išsiųsta daugiau nei 8 laiškai,
+  E2E kartotas 4 kartus iš eilės - žalias. Ribos keisti nereikėjo. Produkcijoje (įmontuotas paštas) riba reali.
+
+### Programos siųstame laiške `token_hash` prasideda `pkce_`
+- **Priežastis:** serverio klientas (`@supabase/ssr`) naudoja PKCE, todėl žetonas turi priešdėlį `pkce_`.
+  Nuoroda vis tiek veikia kitoje naršyklėje (patikrinta). Žetono formos tikrinimas `isTokenHash` jį leidžia;
+  admin `generate_link` žetonai - be priešdėlio.
+
+### E2E: el. paštas įrašomas į kito puslapio lauką
+- **Simptomas:** paspaudus „Pamiršote slaptažodį?“ ir iškart `getByLabel("El. paštas").fill()`, forma siunčiama
+  tuščia („Įveskite el. pašto adresą.“).
+- **Priežastis:** `/login` irgi turi lauką „El. paštas“ - `fill` suveikia senajame puslapyje prieš perėjimą.
+- **Ką daryti:** po paspaudimo nuorodos pirma `await expect(page).toHaveURL(/\/forgot-password$/)`.
+
+### E2E be Mailpit
+- CI Supabase leidžiamas `-x mailpit`, todėl `password-reset.spec.ts` laiško scenarijus praleidžiamas
+  (`test.skip` tik kai `CI` nustatytas); lokaliai be Mailpit testas KRENTA („paleisk `npx supabase start`“), kad
+  netyčia nepraleistų kritinio kelio. Blogos nuorodos testas vyksta visada. Patikrinta sustabdžius Mailpit konteinerį.

@@ -289,6 +289,12 @@
       //     "content_path": "./supabase/templates/invite.html"
       //   }
       // },
+      "template": {
+        "recovery": {
+          "subject": "Slaptažodžio atkūrimas – Mini CRM",
+          "content_path": "./supabase/templates/recovery.html"
+        }
+      },
 
       // Uncomment to customize notification email template
       // "notification": {

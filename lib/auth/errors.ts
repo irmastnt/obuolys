@@ -3,7 +3,8 @@ const WRONG_CREDENTIALS = "Neteisingas el. pašto adresas arba slaptažodis.";
 const EMAIL_TAKEN = "Šis el. pašto adresas jau užregistruotas.";
 const SHORT_PASSWORD = "Slaptažodis per trumpas. Jis turi būti bent 6 simbolių ilgio.";
 const UNCONFIRMED = "El. pašto adresas dar nepatvirtintas. Paspauskite nuorodą laiške ir prisijunkite.";
-const GENERIC = "Įvyko klaida. Bandykite dar kartą.";
+const SAME_PASSWORD = "Naujas slaptažodis turi skirtis nuo senojo.";
+export const GENERIC = "Įvyko klaida. Bandykite dar kartą.";
 
 const BY_CODE: Record<string, string> = {
   invalid_credentials: WRONG_CREDENTIALS,
@@ -11,6 +12,7 @@ const BY_CODE: Record<string, string> = {
   email_exists: EMAIL_TAKEN,
   weak_password: SHORT_PASSWORD,
   email_not_confirmed: UNCONFIRMED,
+  same_password: SAME_PASSWORD,
 };
 
 // Fallback for errors without a code (older Auth servers).

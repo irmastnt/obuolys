@@ -60,3 +60,33 @@ test("neteisingas slaptažodis rodo klaidą lietuviškai", async ({ page }) => {
     page.getByRole("alert").filter({ hasText: "Neteisingas el. pašto adresas arba slaptažodis." }),
   ).toBeVisible();
 });
+
+test("nuoroda „Pamiršote slaptažodį?“ iš /login veda į slaptažodžio atkūrimą", async ({ page }) => {
+  await page.goto("/login");
+  await page.getByRole("link", { name: "Pamiršote slaptažodį?" }).click();
+  await expect(page).toHaveURL(/\/forgot-password$/);
+  await expect(page.getByText("Slaptažodžio atkūrimas", { exact: true })).toBeVisible();
+  await page.getByRole("link", { name: "Grįžti į prisijungimą" }).click();
+  await expect(page).toHaveURL(/\/login$/);
+});
+
+test("neegzistuojantis adresas slaptažodžio atkūrime rodo neutralų pranešimą", async ({ page }) => {
+  await page.goto("/forgot-password");
+  // An unknown address sends no email, so this does not use up the local email limit.
+  await page.getByLabel("El. paštas").fill(uniqueEmail());
+  await page.getByRole("button", { name: "Siųsti nuorodą" }).click();
+  await expect(page.getByRole("status")).toHaveText(
+    "Jei šiuo adresu yra paskyra, išsiuntėme laišką slaptažodžiui atkurti. Patikrinkite el. paštą.",
+  );
+});
+
+test("pasibaigusios nuorodos atveju slaptažodžio atkūrimas praneša apie tai", async ({ page }) => {
+  await page.goto("/forgot-password?expired=1");
+  await expect(
+    page
+      .getByRole("alert")
+      .filter({ hasText: "Nuoroda nebegalioja arba jau panaudota. Paprašykite naujos." }),
+  ).toBeVisible();
+  await page.goto("/forgot-password");
+  await expect(page.getByText("Nuoroda nebegalioja")).toHaveCount(0);
+});

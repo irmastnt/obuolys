@@ -42,6 +42,9 @@ užduotys, veiklos istorija. Kiekvienas vartotojas mato tik savo duomenis (RLS).
   `lib/supabase/server.ts` `createClient()`, `lib/auth/require-user.ts` `requireUser()` → `{ supabase, userId }`.
   Formos: `app/(auth)/actions.ts` (`signIn`, `signUp`, `signOut`), `auth-form.tsx`; išdėstymas `app/(app)/layout.tsx`
   + `components/app/sidebar.tsx`.
+  _2026-12-16:_ prie viešų pridėtas `/forgot-password`, visada atviras `/auth/confirm`, saugomas `/reset-password`;
+  `actions.ts` += `requestPasswordReset`, `confirmRecovery`, `updatePassword`; maketas rodo `NoticeToast` -
+  žr. [[wiki/concepts/slaptazodzio-atkurimas]].
 
 - **B1 (4 užduotis):** įmonės ir kontaktai - `app/(app)/companies/**`, `app/(app)/contacts/**` (sąrašai su `?q=`
   paieška, detalės, `notFound()` svetimam ar blogam id), bendri `components/app/` (`FormDialog`, `ConfirmDelete`,

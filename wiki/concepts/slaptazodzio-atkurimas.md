@@ -6,17 +6,22 @@ sources:
   - docs/requirements/REQ-2026-12-16-001-pamirsau-slaptazodi.md
   - docs/requirements/brainstorms/BRAINSTORM-2026-12-16-pamirsau-slaptazodi.md
   - docs/tasks/tasks-REQ-2026-12-16-001-pamirsau-slaptazodi.md
+  - app/(auth)/actions.ts
+  - app/(auth)/auth/confirm/page.tsx
+  - app/(auth)/reset-password/page.tsx
+  - components/app/notice-toast.tsx
+  - tests/e2e/password-reset.spec.ts
 ---
 
 # Slaptažodžio atkūrimas („Pamiršau slaptažodį“)
 
-**Būsena (2026-12-16): suplanuota, neįgyvendinta.** PRD: `docs/requirements/REQ-2026-12-16-001-pamirsau-slaptazodi.md`;
+**Būsena (2026-12-16): įgyvendinta, visos 6 užduotys su DoD (žr. „Įgyvendinimas“ apačioje).** PRD: `docs/requirements/REQ-2026-12-16-001-pamirsau-slaptazodi.md`;
 užduotys: `docs/tasks/tasks-REQ-2026-12-16-001-pamirsau-slaptazodi.md`.
 
 **Slaptažodžio atkūrimas** - neprisijungęs vartotojas per laišką el. paštu nusistato naują slaptažodį.
 _Vengti_: „slaptažodžio resetas“, „password reset“.
 
-## Planuojamas kelias
+## Planuojamas kelias (pradinis planas; 4 žingsnis pakeistas - žr. „Įgyvendinimas“)
 
 1. `/login` → nuoroda „Pamiršote slaptažodį?“ → `/forgot-password` (viešas).
 2. `requestPasswordReset` → `resetPasswordForEmail`; atsakymas visada vienodas, net dažnio ribos atveju
@@ -40,7 +45,30 @@ _Vengti_: „slaptažodžio resetas“, „password reset“.
 - Jokio `next` parametro - nukreipimai tik į fiksuotus kelius.
 - `updatePassword`: `requireUser()` meta išimtį - ją gaudyti, o `redirect()` kviesti UŽ `try`, nes jis pats meta išimtį.
 
+## Įgyvendinimas (2026-12-16)
+
+Galutinis kelias:
+
+1. `/login` → „Pamiršote slaptažodį?“ → `/forgot-password` → `requestPasswordReset` (`app/(auth)/actions.ts`).
+2. Laiškas `supabase/templates/recovery.html` → `/auth/confirm?token_hash=…&type=recovery`.
+3. `/auth/confirm` - **puslapis** su mygtuku „Tęsti“ (ne Route Handler): atidarius nuorodą tik patikrinama jos
+   forma (`isTokenHash`); žetonas panaudojamas `confirmRecovery` (Server Action, POST) paspaudus. Taip pašto
+   skeneriai nesunaudoja vienkartinės nuorodos, o svetima nuoroda tyliai neprijungia prie svetimos paskyros.
+4. `/reset-password` rodo „Keičiate paskyros {el. paštas} slaptažodį.“ → `updatePassword`: `requireUser()` pirmas
+   (be sesijos → `/forgot-password?expired=1`), `newPasswordSchema`, `updateUser`, tada
+   `signOut({ scope: "others" })` - kitos paskyros sesijos atjungiamos.
+5. `/deals?notice=password-changed` → `components/app/notice-toast.tsx` (įjungtas `app/(app)/layout.tsx` su
+   `Suspense`) rodo „Slaptažodis pakeistas.“ ir išvalo `?notice`. Nepavykus atjungti kitų sesijų -
+   `?notice=password-changed-sessions-kept` ir įspėjimas. Tekstai tik iš fiksuoto sąrašo (`Object.hasOwn`).
+
+Patikra: vienetiniai testai (100 % paliestų failų), E2E `tests/e2e/password-reset.spec.ts` (visas kelias per
+Mailpit; CI be Mailpit - praleidžiamas, blogos nuorodos testas vyksta visada).
+
+Atvira (vartotojo sprendimas): prisijungęs vartotojas gali keisti slaptažodį be senojo (Supabase numatyta);
+CAPTCHA, Next.js atnaujinimas, `frame-ancestors` - „Vėlesni darbai“ užduočių faile.
+
 ## Susiję
 
 - [[wiki/concepts/mini-crm]] - prisijungimo pagrindas (`proxy.ts`, `lib/auth/routes.ts`, `requireUser()`).
-- [[wiki/concepts/zinomos-problemos]] - „Lokaliai po registracijos įleidžia, produkcijoje - ne“ (Site URL, įmontuotas paštas).
+- [[wiki/concepts/zinomos-problemos]] - „Lokaliai po registracijos įleidžia, produkcijoje - ne“ (Site URL, įmontuotas paštas);
+  skiltis „Slaptažodžio atkūrimas“ (produkcijos šablonas, laiškų riba, E2E).

@@ -223,3 +223,25 @@ Patikrinta WSL: `npm run build`, `lint`, `vitest` praeina; E2E testų dar nėra.
   Kodėl: `vitest` 5 ir `@testing-library/jest-dom` 8 reikalauja Node ≥ 22, Node 20 nebepalaikomas nuo 2026-04;
   vietoje jau naudojamas Node 26.
 - Atmesta: Node 24 (vartotojas pasirinko 26 LTS); likti prie `vitest` 4 (konfliktas tik atidedamas).
+
+---
+
+## 2026-12-16 — Slaptažodžio atkūrimas („Pamiršau slaptažodį“)
+
+**Šaltiniai:** `docs/requirements/REQ-2026-12-16-001-pamirsau-slaptazodi.md`,
+`docs/tasks/tasks-REQ-2026-12-16-001-pamirsau-slaptazodi.md`
+
+- Laiško nuoroda su `token_hash` (`/auth/confirm?token_hash=…&type=recovery`), ne PKCE `?code=`.
+  Kodėl: veikia ir kitoje naršyklėje ar įrenginyje (dažnai laiškas atidaromas telefone). Kaina - laiško šabloną
+  reikia keisti: lokaliai `supabase/templates/recovery.html`, produkcijoje 👤 Supabase valdymo puslapyje.
+- `/auth/confirm` nuoroda pati nieko neprijungia: puslapis su mygtuku „Tęsti“, žetonas panaudojamas tik paspaudus.
+  Kodėl: pašto saugos skeneriai atidaro nuorodas ir sunaudotų vienkartinį žetoną; be to, svetima nuoroda tyliai
+  neprijungia aukos prie svetimos paskyros. `/reset-password` rodo, kurios paskyros slaptažodis keičiamas.
+- Atsakymas į užklausą visada tas pats („Jei šiuo adresu yra paskyra…“), net pasiekus laiškų ribą.
+  Kodėl: kitaip puslapis išduotų, kas užsiregistravęs.
+- Pakeitus slaptažodį atjungiamos kitos tos paskyros sesijos (`signOut({ scope: "others" })`); nepavykus -
+  įspėjimas, ne tylus „pavyko“. Kodėl: atkūrimas dažnai reiškia, kad kažkas kitas pateko į paskyrą.
+- Nukreipimai tik į fiksuotus kelius (jokio `next` parametro); pranešimai po nukreipimo - tik iš fiksuoto sąrašo
+  (`components/app/notice-toast.tsx`), adresas parenka raktą, ne tekstą.
+- Atidėta (vartotojo sprendimas): CAPTCHA užklausai, Next.js atnaujinimas, draudimas rodyti programą svetimuose
+  rėmeliuose; ar prisijungęs gali keisti slaptažodį be senojo (Supabase numatyta - leidžia) - sprendžia vartotojas.

@@ -13,13 +13,19 @@ const redirect = vi.fn((url: string) => {
 vi.mock("next/navigation", () => ({
   redirect: (url: string) => redirect(url),
   usePathname: () => "/deals",
+  useRouter: () => ({ replace: vi.fn() }),
+  useSearchParams: () => new URLSearchParams(search.value),
 }));
+const search = vi.hoisted(() => ({ value: "" }));
+const success = vi.hoisted(() => vi.fn());
+vi.mock("sonner", () => ({ toast: { success } }));
 vi.mock("@/app/(auth)/actions", () => ({ signOut: vi.fn() }));
 
 import AppLayout from "@/app/(app)/layout";
 
 beforeEach(() => {
   vi.clearAllMocks();
+  search.value = "";
 });
 
 describe("AppLayout", () => {
@@ -39,5 +45,14 @@ describe("AppLayout", () => {
     expect(screen.getByText("Turinys")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Atsijungti" })).toBeInTheDocument();
     expect(redirect).not.toHaveBeenCalled();
+  });
+
+  it("shows the one-time notice after a password change", async () => {
+    getClaims.mockResolvedValue({ data: { claims: { sub: "user-1" } }, error: null });
+    search.value = "notice=password-changed";
+    render(await AppLayout({ children: <p>Turinys</p> }));
+    expect(await screen.findByText("Turinys")).toBeInTheDocument();
+    await vi.waitFor(() => expect(success).toHaveBeenCalled());
+    expect(success.mock.calls[0][0]).toBe("Slaptažodis pakeistas.");
   });
 });

@@ -19,7 +19,7 @@ updated: 2026-12-16
 - [[wiki/concepts/pow-workflow]] - POW darbo eiga: AGENTS.md adapteris, commit patikra, drift
 - [[wiki/concepts/mini-crm]] - mini CRM: būsena, gryna logika, sprendimai kode
 - [[wiki/concepts/zinomos-problemos]] - žinomi spąstai: commit patikra, E2E, DB, CI, Node/Dependabot
-- [[wiki/concepts/slaptazodzio-atkurimas]] - „Pamiršau slaptažodį“: planas (REQ-2026-12-16-001)
+- [[wiki/concepts/slaptazodzio-atkurimas]] - „Pamiršau slaptažodį“: įgyvendinta (REQ-2026-12-16-001)
 
 ## Sources (išoriniai šaltiniai)
 

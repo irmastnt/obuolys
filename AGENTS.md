@@ -89,11 +89,16 @@ Kiekviena užduotis — verifikuojamas tikslas:
 
 ### 2.4 Prisijungimas (auth)
 - `proxy.ts` → `lib/supabase/proxy.ts` `updateSession()`: atnaujina sesiją (`getClaims()` iškart) ir nukreipia pagal
-  `lib/auth/routes.ts` (viešos tik `/login`, `/signup`; neprisijungęs → `/login`, prisijungęs iš jų → `/deals`).
+  `lib/auth/routes.ts` (viešos `/login`, `/signup`, `/forgot-password`; neprisijungęs → `/login`, prisijungęs iš
+  jų → `/deals`; visada atviras `/auth/confirm`; `/reset-password` saugomas - į viešus NEDĖTI).
+- Slaptažodžio atkūrimas: laiško šablonas `supabase/templates/recovery.html` (produkcijoje 👤 įklijuoti Supabase
+  valdymo puslapyje); `/auth/confirm` → „Tęsti“ → `confirmRecovery` → `/reset-password` → `updatePassword`.
+  E2E `tests/e2e/password-reset.spec.ts` laišką skaito iš Mailpit; CI (`-x mailpit`) jis praleidžiamas, lokaliai be Mailpit - krenta.
 - `app/(app)/layout.tsx` papildomai tikrina vartotoją serveryje (apsauga, jei proxy praleistų).
 - Serveryje tapatybė tik per `getClaims()`, niekada `getSession()`. Klientas - `lib/supabase/server.ts` `createClient()`.
 - **Kiekvienas duomenų Server Action pirmiausia kviečia `requireUser()`** (`lib/auth/require-user.ts`, grąžina
-  `{ supabase, userId }`). Išimtis - tik `signIn`/`signUp`/`signOut`.
+  `{ supabase, userId }`). Išimtis - tik `signIn`/`signUp`/`signOut`/`requestPasswordReset`/`confirmRecovery`
+  (vartotojas dar neprisijungęs).
 - E2E: `npm run test:e2e` (Playwright ≥ 1.66; 1.59 neveikia Ubuntu 26.04). Testai kuria vartotojus vietinėje DB.
   Visada su produkciniu build'u; po dialogo išsaugojimo pelės veiksmus daryti tik kai dialogas dingo (`toBeHidden`).
   Pilnas scenarijus ir antro vartotojo izoliacija - `tests/e2e/full-flow.spec.ts` (`browser.newContext()`).

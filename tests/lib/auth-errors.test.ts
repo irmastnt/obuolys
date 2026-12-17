@@ -52,4 +52,13 @@ describe("authErrorMessage", () => {
     expect(authErrorMessage({ message: "fetch failed" })).toBe(GENERIC);
     expect(authErrorMessage({})).toBe(GENERIC);
   });
+
+  it("maps same_password to a must-differ hint", () => {
+    expect(
+      authErrorMessage({
+        code: "same_password",
+        message: "New password should be different from the old password.",
+      }),
+    ).toBe("Naujas slaptažodis turi skirtis nuo senojo.");
+  });
 });

@@ -250,3 +250,20 @@ adresui - atskiras klaidos tekstas išduotų paskyrą. Lokaliai `rate_limit.emai
 
 **Naujos įžvalgos:** E2E laiško scenarijus CI'e bus praleidžiamas (Mailpit išjungtas), tad laiško kelią tikrina tik
 lokalūs E2E; logiką dengia vienetiniai testai.
+
+## 2026-12-16 - task-batch (įgyvendinta)
+
+**Šaltinis:** `docs/tasks/tasks-REQ-2026-12-16-001-pamirsau-slaptazodi.md` (užduotys 1-6, neįkomituota šaka `side`)
+**Veiksmas:** įgyvendintas slaptažodžio atkūrimas: `/forgot-password`, `/auth/confirm` (puslapis su „Tęsti“),
+`/reset-password`, `NoticeToast`, LT laiško šablonas, E2E su Mailpit; `AGENTS.md` 2.4 ir `docs/DECISIONS.md` atnaujinti.
+**Paveikti puslapiai:**
+- [[wiki/concepts/slaptazodzio-atkurimas]] (būsena, „Įgyvendinimas“)
+- [[wiki/concepts/zinomos-problemos]] (nauja skiltis „Slaptažodžio atkūrimas“)
+- [[wiki/concepts/mini-crm]] (A3 papildymas: nauji keliai ir veiksmai)
+- `wiki/index.md` (aprašymas)
+
+**Naujos įžvalgos:** nuoroda laiške neturi pati kurti sesijos (skeneriai, svetimos nuorodos) - POST mygtukas.
+`requireUser()` meta išimtį: gaudyti `try`, `redirect()` - už jo. Supabase tikrai grąžina `same_password`.
+`signOut({ scope: "others" })` realiai atšaukia kito įrenginio raktą (`refresh_token_not_found`), dabartinė sesija
+lieka. Lokali `email_sent` riba su Mailpit netaikoma.
+
